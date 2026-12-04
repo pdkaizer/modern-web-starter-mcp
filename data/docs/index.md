@@ -1,4 +1,4 @@
-<!-- Source: https://docs.modern-web-starter.com/ (web-starter-docs@363c387) -->
+<!-- Source: https://docs.modern-web-starter.com/ (web-starter-docs@914f4f6) -->
 
 v1.0 — Modern Web Starter
 
