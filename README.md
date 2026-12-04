@@ -158,6 +158,16 @@ Netlify Function at `mcp.modern-web-starter.com`, with `create_project` left out
 
 ---
 
+## Licence
+
+The server code is [MIT](LICENSE).
+
+`template/` is a copy of the [Modern Web Starter](https://github.com/pdkaizer/modern-web-starter),
+and projects made with `create_project` stay under the starter's own licence,
+the [O'Saasy License](https://osaasy.dev), whose `LICENSE.md` is included in every new project.
+
+---
+
 Made by Peter Kaizer at [Design Bytes](https://design-bytes.com/modern-web-starter/).
 Get new free Resources for designers, plus a short Byte every week:
 [subscribe free](https://design-bytes.com/?ref=modern-web-starter#/portal/signup).

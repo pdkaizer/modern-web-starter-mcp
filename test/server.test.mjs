@@ -117,13 +117,14 @@ test('create_project copies the template without demo-site files, and never over
     const dir = join(base, 'my-site');
     const ok = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
     assert.ok(!ok.isError, text(ok));
-    for (const f of ['index.html', 'CLAUDE.md', 'README.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/landing.html']) {
+    for (const f of ['index.html', 'CLAUDE.md', 'README.md', 'LICENSE.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/landing.html']) {
       assert.ok(existsSync(join(dir, f)), `missing ${f}`);
     }
     assert.ok(!existsSync(join(dir, 'site')), 'site/ should not be copied');
     assert.ok(!existsSync(join(dir, 'netlify.toml')), 'netlify.toml should not be copied');
     assert.ok(!existsSync(join(dir, 'gitignore')), 'gitignore should be renamed to .gitignore');
     assert.doesNotMatch(readFileSync(join(dir, 'README.md'), 'utf8'), /## The demo site/);
+    assert.match(readFileSync(join(dir, 'LICENSE.md'), 'utf8'), /O'Saasy License/, 'new projects carry the starter licence');
 
     const again = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
     assert.ok(again.isError);

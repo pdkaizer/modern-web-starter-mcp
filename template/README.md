@@ -262,4 +262,5 @@ Features used: CSS Cascade Layers, CSS Custom Properties, Container Queries (whe
 
 ## License
 
-[OSAASY](https://osaasy.dev)
+[O'Saasy License](https://osaasy.dev). See [LICENSE.md](LICENSE.md). Use it freely, including
+for commercial sites; the one restriction is offering it as a competing hosted (SaaS) product.

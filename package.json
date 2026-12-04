@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "MCP server for the Modern Web Starter: conventions, design tokens, docs and a CSS checker for AI assistants.",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "bin": {
     "modern-web-starter-mcp": "dist/entry/stdio.js"
