@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Web Starter — Landing Page</title>
+  <meta name="description" content="Landing page layout — hero, features, social proof, CTA.">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/pages/landing.html">
+  <meta property="og:title" content="Modern Web Starter — Landing Page">
+  <meta property="og:description" content="Landing page layout — hero, features, social proof, CTA.">
+  <meta property="og:image" content="https://modern-web-starter.com/images/modern-web-OG-image.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('theme-preference'); } catch (e) {}
+      var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-CLucMqAGxMrNtMgkbVxPB.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
+
+  <link rel="stylesheet" href="../css/main.css"></head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header>
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="container">
+        <div class="site-nav__inner">
+          <a href="../index.html" class="site-nav__logo">Modern Web Starter</a>
+          <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <ul class="site-nav__links" id="nav-links" role="list">
+            <li><a href="../index.html" class="site-nav__link">Home</a></li>
+            <li><a href="landing.html" class="site-nav__link">Landing</a></li>
+            <li><a href="article.html" class="site-nav__link">Article</a></li>
+            <li><a href="sidebar.html" class="site-nav__link">Sidebar</a></li>
+            <li><a href="full-width.html" class="site-nav__link">Full Width</a></li>
+            <li><a href="https://docs.modern-web-starter.com" class="site-nav__link">Documentation</a></li>
+          </ul>
+          <div class="site-nav__actions">
+            <button class="theme-toggle" aria-label="Switch theme">
+              <svg class="theme-toggle__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <svg class="theme-toggle__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M17.5 11.5A7.5 7.5 0 0 1 8.5 2.5a7.5 7.5 0 1 0 9 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="site-main" id="main">
+
+    <!-- Hero -->
+    <section class="landing-hero">
+      <div class="container">
+        <div class="landing-hero__content">
+          <div class="flex justify-center mb-6">
+            <span class="badge badge--accent">Now in public beta</span>
+          </div>
+          <h1 class="hero__title" data-reveal>The modern web,<br>built deliberately</h1>
+          <p class="hero__subtitle" data-reveal>
+            Ship faster without sacrificing craft. A thoughtfully structured
+            starter that scales from side project to production.
+          </p>
+          <div class="hero__actions" data-reveal>
+            <a href="#pricing" class="btn btn--primary btn--lg">Get started free</a>
+            <a href="#features" class="btn btn--secondary btn--lg">See how it works</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logo Bar -->
+    <section>
+      <div class="container">
+        <p class="text-xs text-center tracking-wider uppercase text-tertiary mb-6">Trusted by teams at</p>
+        <div class="logo-bar">
+          <span class="logo-placeholder">Acme Co.</span>
+          <span class="logo-placeholder">Meridian</span>
+          <span class="logo-placeholder">Studio Four</span>
+          <span class="logo-placeholder">Northlight</span>
+          <span class="logo-placeholder">Vesper</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <header class="section__header">
+          <p class="section__eyebrow">Features</p>
+          <h2 class="section__title">Built for how you<br>actually work</h2>
+        </header>
+
+        <div class="flex flex-col gap-16">
+
+          <div class="feature-row" data-reveal>
+            <div class="feature-row__content">
+              <p class="card__eyebrow">Token pipeline</p>
+              <h3>Design decisions, encoded once</h3>
+              <p class="mt-4">
+                A three-tier token system separates raw values from their semantic meaning.
+                Changing a color in one place propagates everywhere, consistently.
+              </p>
+              <a href="article.html" class="btn btn--secondary mt-6">Read the guide</a>
+            </div>
+            <div class="feature-row__media" aria-hidden="true"></div>
+          </div>
+
+          <div class="feature-row feature-row--reverse" data-reveal>
+            <div class="feature-row__content">
+              <p class="card__eyebrow">Dark mode</p>
+              <h3>Theme switching that works</h3>
+              <p class="mt-4">
+                Respects <code>prefers-color-scheme</code> by default, with a persistent
+                manual override. No flash, no jank.
+              </p>
+              <a href="../index.html" class="btn btn--secondary mt-6">See it in action</a>
+            </div>
+            <div class="feature-row__media" aria-hidden="true"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section bg-sunken">
+      <div class="container">
+        <header class="section__header">
+          <p class="section__eyebrow">Testimonials</p>
+          <h2 class="section__title">What people are saying</h2>
+          <p class="section__description mx-auto">This section is only needed if your app collects social proof. The names, roles, and quotes below are fictional placeholders — replace them with real testimonials before launching.</p>
+        </header>
+
+        <div class="testimonials">
+          <figure class="testimonial" data-reveal>
+            <blockquote class="testimonial__quote">
+              "The token system clicked immediately. Moving from a framework to semantic CSS
+              felt liberating rather than scary — this starter made that possible."
+            </blockquote>
+            <figcaption class="testimonial__author">
+              <div class="testimonial__avatar" aria-hidden="true"></div>
+              <div>
+                <p class="testimonial__name">Alex Rivera</p>
+                <p class="testimonial__role">Lead Designer, Meridian</p>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="testimonial" data-reveal data-reveal-delay="80">
+            <blockquote class="testimonial__quote">
+              "Finally a starter that doesn't try to be a framework. The cascade layers
+              approach means I actually understand where my styles come from."
+            </blockquote>
+            <figcaption class="testimonial__author">
+              <div class="testimonial__avatar" aria-hidden="true"></div>
+              <div>
+                <p class="testimonial__name">Sam Chen</p>
+                <p class="testimonial__role">Frontend Engineer, Studio Four</p>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <header class="section__header section__header--full text-center">
+          <p class="section__eyebrow">Pricing</p>
+          <h2 class="section__title">Simple, honest pricing</h2>
+          <p class="section__description mx-auto">Start free. Scale when you're ready. No surprise charges.</p>
+          <p class="section__description mx-auto">This section is only needed if your app has paid tiers. The plans, prices, and features below are fictional placeholders — replace or remove them to match your actual offering.</p>
+        </header>
+
+        <div class="pricing-grid" data-reveal>
+          <div class="pricing-card">
+            <div class="pricing-card__header">
+              <p class="pricing-card__name">Starter</p>
+              <p class="pricing-card__price"><sup>$</sup>0</p>
+              <p class="pricing-card__period">Free forever</p>
+            </div>
+            <ul class="pricing-card__features" role="list">
+              <li class="pricing-feature">All page layouts</li>
+              <li class="pricing-feature">Token system</li>
+              <li class="pricing-feature">Light &amp; dark mode</li>
+              <li class="pricing-feature">Community support</li>
+            </ul>
+            <div class="pricing-card__footer">
+              <a href="#" class="btn btn--secondary w-full">Get started</a>
+            </div>
+          </div>
+
+          <div class="pricing-card pricing-card--featured">
+            <div class="pricing-card__header">
+              <div class="pricing-card__badge">Most popular</div>
+              <p class="pricing-card__name">Pro</p>
+              <p class="pricing-card__price"><sup>$</sup>12</p>
+              <p class="pricing-card__period">per month</p>
+            </div>
+            <ul class="pricing-card__features" role="list">
+              <li class="pricing-feature">Everything in Starter</li>
+              <li class="pricing-feature">Extended component library</li>
+              <li class="pricing-feature">Priority support</li>
+              <li class="pricing-feature">Design token export</li>
+              <li class="pricing-feature">Private repo access</li>
+            </ul>
+            <div class="pricing-card__footer">
+              <a href="#" class="btn btn--accent w-full">Start free trial</a>
+            </div>
+          </div>
+
+          <div class="pricing-card">
+            <div class="pricing-card__header">
+              <p class="pricing-card__name">Team</p>
+              <p class="pricing-card__price"><sup>$</sup>49</p>
+              <p class="pricing-card__period">per month</p>
+            </div>
+            <ul class="pricing-card__features" role="list">
+              <li class="pricing-feature">Everything in Pro</li>
+              <li class="pricing-feature">Up to 10 seats</li>
+              <li class="pricing-feature">Team design tokens</li>
+              <li class="pricing-feature">Dedicated support</li>
+              <li class="pricing-feature">Custom onboarding</li>
+            </ul>
+            <div class="pricing-card__footer">
+              <a href="#" class="btn btn--secondary w-full">Contact sales</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <p class="site-footer__copy">&copy; 2026 | Peter Kaizer | A Design Bytes Media Project. Built with semantic HTML &amp; modern CSS.</p>
+        <nav class="site-footer__links" aria-label="Footer navigation">
+          <a href="../index.html" class="site-footer__link">Home</a>
+          <a href="article.html" class="site-footer__link">Docs</a>
+          <a href="sidebar.html" class="site-footer__link">Blog</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

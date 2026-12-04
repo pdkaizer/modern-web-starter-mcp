@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Web Starter — Sidebar Layout</title>
+  <meta name="description" content="Sidebar layout — content grid with filters or navigation in a sticky sidebar.">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/pages/sidebar.html">
+  <meta property="og:title" content="Modern Web Starter — Sidebar Layout">
+  <meta property="og:description" content="Sidebar layout — content grid with filters or navigation in a sticky sidebar.">
+  <meta property="og:image" content="https://modern-web-starter.com/images/modern-web-OG-image.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('theme-preference'); } catch (e) {}
+      var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-CLucMqAGxMrNtMgkbVxPB.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
+
+  <link rel="stylesheet" href="../css/main.css"></head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header>
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="container">
+        <div class="site-nav__inner">
+          <a href="../index.html" class="site-nav__logo">Modern Web Starter</a>
+          <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <ul class="site-nav__links" id="nav-links" role="list">
+            <li><a href="../index.html" class="site-nav__link">Home</a></li>
+            <li><a href="landing.html" class="site-nav__link">Landing</a></li>
+            <li><a href="article.html" class="site-nav__link">Article</a></li>
+            <li><a href="sidebar.html" class="site-nav__link">Sidebar</a></li>
+            <li><a href="full-width.html" class="site-nav__link">Full Width</a></li>
+            <li><a href="https://docs.modern-web-starter.com" class="site-nav__link">Documentation</a></li>
+          </ul>
+          <div class="site-nav__actions">
+            <button class="theme-toggle" aria-label="Switch theme">
+              <svg class="theme-toggle__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <svg class="theme-toggle__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M17.5 11.5A7.5 7.5 0 0 1 8.5 2.5a7.5 7.5 0 1 0 9 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="site-main" id="main">
+
+    <div class="page-header">
+      <div class="container">
+        <p class="page-header__eyebrow">Writing</p>
+        <h1 class="page-header__title">All posts</h1>
+        <p class="page-header__lead">Notes on design, code, and the intersection of both.</p>
+      </div>
+    </div>
+
+    <div class="py-12">
+      <div class="container">
+        <div class="sidebar-layout">
+
+          <!-- Sidebar: Filters -->
+          <aside class="sidebar-layout__sidebar" aria-label="Filter posts">
+
+            <div class="filter-group">
+              <p class="filter-group__title">Topic</p>
+              <ul class="filter-list" role="list">
+                <li><a href="#" class="filter-item is-active" aria-current="true">All posts <span class="filter-item__count">12</span></a></li>
+                <li><a href="#" class="filter-item">Design systems <span class="filter-item__count">5</span></a></li>
+                <li><a href="#" class="filter-item">CSS architecture <span class="filter-item__count">4</span></a></li>
+                <li><a href="#" class="filter-item">Tooling <span class="filter-item__count">2</span></a></li>
+                <li><a href="#" class="filter-item">Process <span class="filter-item__count">1</span></a></li>
+              </ul>
+            </div>
+
+            <div class="filter-group">
+              <p class="filter-group__title">Year</p>
+              <ul class="filter-list" role="list">
+                <li><a href="#" class="filter-item is-active">2025 <span class="filter-item__count">6</span></a></li>
+                <li><a href="#" class="filter-item">2024 <span class="filter-item__count">4</span></a></li>
+                <li><a href="#" class="filter-item">2023 <span class="filter-item__count">2</span></a></li>
+              </ul>
+            </div>
+
+          </aside>
+
+          <!-- Main: Post List -->
+          <div>
+            <div class="sort-bar">
+              <p class="sort-bar__results">12 posts</p>
+              <div class="sort-bar__controls">
+                <span>Sort by</span>
+                <select class="sort-bar__select" aria-label="Sort posts">
+                  <option>Most recent</option>
+                  <option>Oldest first</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-4" role="list">
+
+              <div role="listitem" data-reveal>
+                <a href="article.html" class="post-card">
+                  <div class="post-card__body">
+                    <div class="post-card__meta">
+                      <time datetime="2025-03-01">March 1, 2025</time>
+                      <span aria-hidden="true">·</span>
+                      <span>8 min read</span>
+                    </div>
+                    <h2 class="post-card__title">Understanding CSS Cascade Layers</h2>
+                    <p class="post-card__excerpt">
+                      How <code>@layer</code> eliminates specificity battles and makes large
+                      stylesheets predictable and maintainable by design.
+                    </p>
+                  </div>
+                  <div class="post-card__footer">
+                    <div class="tag-list">
+                      <span class="tag">CSS</span>
+                      <span class="tag">Architecture</span>
+                    </div>
+                    <span class="text-xs text-tertiary">Read more →</span>
+                  </div>
+                </a>
+              </div>
+
+              <div role="listitem" data-reveal data-reveal-delay="60">
+                <a href="article.html" class="post-card">
+                  <div class="post-card__body">
+                    <div class="post-card__meta">
+                      <time datetime="2025-02-12">February 12, 2025</time>
+                      <span aria-hidden="true">·</span>
+                      <span>6 min read</span>
+                    </div>
+                    <h2 class="post-card__title">The Three-Tier Token Hierarchy</h2>
+                    <p class="post-card__excerpt">
+                      Primitives, semantic tokens, and component tokens: how separating
+                      concerns in your design token structure unlocks true theming flexibility.
+                    </p>
+                  </div>
+                  <div class="post-card__footer">
+                    <div class="tag-list">
+                      <span class="tag">Design systems</span>
+                      <span class="tag">Tokens</span>
+                    </div>
+                    <span class="text-xs text-tertiary">Read more →</span>
+                  </div>
+                </a>
+              </div>
+
+              <div role="listitem" data-reveal data-reveal-delay="120">
+                <a href="article.html" class="post-card">
+                  <div class="post-card__body">
+                    <div class="post-card__meta">
+                      <time datetime="2025-01-20">January 20, 2025</time>
+                      <span aria-hidden="true">·</span>
+                      <span>5 min read</span>
+                    </div>
+                    <h2 class="post-card__title">Dark Mode Without the Complexity</h2>
+                    <p class="post-card__excerpt">
+                      Making dark mode a semantic token problem rather than a utility-class
+                      arms race. One data attribute, one set of overrides, done.
+                    </p>
+                  </div>
+                  <div class="post-card__footer">
+                    <div class="tag-list">
+                      <span class="tag">CSS</span>
+                      <span class="tag">Theming</span>
+                    </div>
+                    <span class="text-xs text-tertiary">Read more →</span>
+                  </div>
+                </a>
+              </div>
+
+              <div role="listitem" data-reveal data-reveal-delay="180">
+                <a href="article.html" class="post-card">
+                  <div class="post-card__body">
+                    <div class="post-card__meta">
+                      <time datetime="2024-12-05">December 5, 2024</time>
+                      <span aria-hidden="true">·</span>
+                      <span>10 min read</span>
+                    </div>
+                    <h2 class="post-card__title">Eleventy for Product Designers</h2>
+                    <p class="post-card__excerpt">
+                      Why a static site generator might be the right choice for your
+                      portfolio — and how to think about it as a designer who codes.
+                    </p>
+                  </div>
+                  <div class="post-card__footer">
+                    <div class="tag-list">
+                      <span class="tag">Tooling</span>
+                      <span class="tag">Eleventy</span>
+                    </div>
+                    <span class="text-xs text-tertiary">Read more →</span>
+                  </div>
+                </a>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <p class="site-footer__copy">&copy; 2026 | Peter Kaizer | A Design Bytes Media Project. Built with semantic HTML &amp; modern CSS.</p>
+        <nav class="site-footer__links" aria-label="Footer navigation">
+          <a href="../index.html" class="site-footer__link">Home</a>
+          <a href="landing.html" class="site-footer__link">Landing</a>
+          <a href="article.html" class="site-footer__link">Article</a>
+          <a href="full-width.html" class="site-footer__link">Full Width</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

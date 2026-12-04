@@ -1,0 +1,35 @@
+{
+  "source": "web-starter-docs@363c387",
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Modern Web Starter — Documentation",
+      "description": "Comprehensive docs for the Modern Web Starter: CSS Cascade Layers, design tokens, dark mode, and container queries.",
+      "url": "https://docs.modern-web-starter.com/"
+    },
+    {
+      "slug": "layers",
+      "title": "Cascade Layers — Modern Web Starter Docs",
+      "description": "How CSS Cascade Layers work, the five-layer stack, and an interactive demo showing layer order beating specificity.",
+      "url": "https://docs.modern-web-starter.com/layers"
+    },
+    {
+      "slug": "tokens",
+      "title": "Design Tokens — Modern Web Starter Docs",
+      "description": "The three-tier token hierarchy: primitives, semantic tokens, and component tokens. Token naming conventions and full reference.",
+      "url": "https://docs.modern-web-starter.com/tokens"
+    },
+    {
+      "slug": "dark-mode",
+      "title": "Dark Mode — Modern Web Starter Docs",
+      "description": "Dark mode as a semantic token concern: the right approach, the anti-flash pattern, and OS preference detection.",
+      "url": "https://docs.modern-web-starter.com/dark-mode"
+    },
+    {
+      "slug": "container-queries",
+      "title": "Container Queries — Modern Web Starter Docs",
+      "description": "Container queries: respond to the container, not the viewport. The @container rule, container-type, and a live interactive demo.",
+      "url": "https://docs.modern-web-starter.com/container-queries"
+    }
+  ]
+}

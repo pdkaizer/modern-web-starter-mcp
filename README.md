@@ -1,0 +1,163 @@
+# Modern Web Starter MCP
+
+An [MCP](https://modelcontextprotocol.io) server that teaches AI assistants how to build with the
+[Modern Web Starter](https://modern-web-starter.com): its conventions, design tokens and docs,
+plus a checker for CSS written the starter's way.
+
+Works with Claude Code, Claude Desktop, Cursor, VS Code and any other MCP client.
+
+> **Status: not published yet.** `package.json` is marked `private` so it can't be published by
+> accident. Until it's on npm, use the "Run from this folder" setup below.
+
+---
+
+## What it gives your assistant
+
+**Tools**
+
+| Tool | What it does |
+|------|--------------|
+| `read_docs` | Read the conventions (the starter's CLAUDE.md) or a docs page: layers, tokens, dark mode, container queries. |
+| `find_token` | Find the right token by purpose ("subtle border", "page background"), name ("space-4") or colour ("#9a3412"). Semantic tokens come first. |
+| `check_css` | Check CSS for rule violations: styles outside a layer, wrong layer, `!important`, hard-coded colours, colour primitives in components, `--accent-default` used for text, removed focus outlines, specificity hacks, dark-mode overrides that miss OS dark mode. |
+| `create_project` | Copy a fresh starter into a new, empty folder. Never overwrites. *(Local only.)* |
+
+**Resources:** `modern-web-starter://conventions`, `modern-web-starter://tokens` and
+`modern-web-starter://docs/{page}`.
+
+**Prompt:** `add-component`, which starts a new component with the conventions loaded and asks
+the assistant to run `check_css` before showing you the result.
+
+---
+
+## Setup
+
+Requires Node.js 20 or later.
+
+### Claude Code
+
+```bash
+claude mcp add modern-web-starter -- npx -y modern-web-starter-mcp
+```
+
+### Claude Desktop
+
+Add to `claude_desktop_config.json` (Settings → Developer → Edit Config):
+
+```json
+{
+  "mcpServers": {
+    "modern-web-starter": {
+      "command": "npx",
+      "args": ["-y", "modern-web-starter-mcp"]
+    }
+  }
+}
+```
+
+### Cursor
+
+Add to `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for all projects:
+
+```json
+{
+  "mcpServers": {
+    "modern-web-starter": {
+      "command": "npx",
+      "args": ["-y", "modern-web-starter-mcp"]
+    }
+  }
+}
+```
+
+### VS Code
+
+Add to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "modern-web-starter": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "modern-web-starter-mcp"]
+    }
+  }
+}
+```
+
+### Run from this folder (before it's published)
+
+```bash
+npm install && npm run build
+claude mcp add modern-web-starter -- node /absolute/path/to/modern-web-starter-mcp/dist/entry/stdio.js
+```
+
+For other clients, use `node` as the command and the same path as the argument.
+
+### Try it
+
+Ask your assistant things like:
+
+- "Create a new Modern Web Starter project in ~/Sites/my-portfolio."
+- "Which token should I use for a card's background?"
+- "Add a pricing-card component." (or use the `add-component` prompt)
+- "Check this CSS against the starter's rules."
+
+---
+
+## Development
+
+```bash
+npm install
+npm test            # builds, then runs the end-to-end tests
+npm run inspect     # opens the MCP Inspector against the local server
+```
+
+### How it's built
+
+```
+src/
+├── core/                 # Everything the server does, independent of transport
+│   ├── server.ts         # createServer({ fileAccess }) registers resources, tools, prompts
+│   ├── check-css.ts      # The CSS checker (pure: CSS in, findings out)
+│   ├── tokens.ts         # Token search
+│   ├── create-project.ts # Local-only: writes the template to disk
+│   └── data.ts           # Loads data/ and template/
+└── entry/
+    ├── stdio.ts          # The npm package: stdio transport, fileAccess: true
+    └── http.ts           # Hosted version (mcp.modern-web-starter.com): planned, see the file
+data/                     # Generated: conventions, tokens, docs
+template/                 # Generated: the starter, minus demo-site files
+scripts/build-data.mjs    # Generates data/ and template/ from the source repos
+test/server.test.mjs      # End-to-end tests through a real MCP client
+```
+
+**Rule for new tools:** return content instead of writing files, so the tool works in both the
+local and hosted servers. Only tools that must touch the reader's disk go behind `fileAccess`.
+
+### Updating the data
+
+`data/` and `template/` are generated from the
+[starter](https://github.com/pdkaizer/modern-web-starter) and
+[docs](https://github.com/pdkaizer/docs-modern-web-starter) repos, read from their committed
+state (git `HEAD`). With those checked out as sibling folders:
+
+```bash
+npm run build:data
+npm test
+```
+
+Or point at them elsewhere with `STARTER_DIR=… DOCS_DIR=… npm run build:data`.
+Commit the regenerated files, so installing the package never needs the source repos.
+
+### Moving to hosted later
+
+See [`src/entry/http.ts`](src/entry/http.ts): the same core served over Streamable HTTP from a
+Netlify Function at `mcp.modern-web-starter.com`, with `create_project` left out.
+
+---
+
+Made by Peter Kaizer at [Design Bytes](https://design-bytes.com/modern-web-starter/).
+Get new free Resources for designers, plus a short Byte every week:
+[subscribe free](https://design-bytes.com/?ref=modern-web-starter#/portal/signup).

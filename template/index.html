@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Web Starter — Home</title>
+  <meta name="description" content="A modern, semantic HTML/CSS/JS starter with light and dark mode.">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/">
+  <meta property="og:title" content="Modern Web Starter — Home">
+  <meta property="og:description" content="A modern, semantic HTML/CSS/JS starter with light and dark mode.">
+  <meta property="og:image" content="https://modern-web-starter.com/images/modern-web-OG-image.png">
+
+  <!-- Preconnect to font origins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Theme init — inline to prevent flash of wrong theme -->
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('theme-preference'); } catch (e) {}
+      var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-CLucMqAGxMrNtMgkbVxPB.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
+
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ── Navigation ──────────────────────────────────────────────────────── -->
+  <header>
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="container">
+        <div class="site-nav__inner">
+          <a href="index.html" class="site-nav__logo">Modern Web Starter</a>
+
+          <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <ul class="site-nav__links" id="nav-links" role="list">
+            <li><a href="index.html" class="site-nav__link">Home</a></li>
+            <li><a href="pages/landing.html" class="site-nav__link">Landing</a></li>
+            <li><a href="pages/article.html" class="site-nav__link">Article</a></li>
+            <li><a href="pages/sidebar.html" class="site-nav__link">Sidebar</a></li>
+            <li><a href="pages/full-width.html" class="site-nav__link">Full Width</a></li>
+            <li><a href="https://docs.modern-web-starter.com" class="site-nav__link">Documentation</a></li>
+          </ul>
+
+          <div class="site-nav__actions">
+            <button class="theme-toggle" aria-label="Switch theme">
+              <!-- Sun icon (shown in dark mode) -->
+              <svg class="theme-toggle__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <!-- Moon icon (shown in light mode) -->
+              <svg class="theme-toggle__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M17.5 11.5A7.5 7.5 0 0 1 8.5 2.5a7.5 7.5 0 1 0 9 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ── Main Content ─────────────────────────────────────────────────────── -->
+  <main class="site-main" id="main">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <span class="hero__eyebrow">Modern Web Starter</span>
+        <h1 class="hero__title">Build something<br><em>worth</em> building</h1>
+        <p class="hero__subtitle">
+          A lean, opinionated foundation using semantic HTML, modern CSS with cascade layers,
+          and vanilla JavaScript. No frameworks. No overhead.
+        </p>
+        <div class="hero__actions">
+          <a href="pages/landing.html" class="btn btn--primary btn--lg">Explore layouts</a>
+          <a href="https://github.com/pdkaizer/modern-web-starter" class="btn btn--secondary btn--lg">View on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section">
+      <div class="container">
+        <header class="section__header">
+          <p class="section__eyebrow">What's included</p>
+          <h2 class="section__title">Everything you need,<br>nothing you don't</h2>
+          <p class="section__description">
+            A deliberate set of primitives that stay out of your way and scale with your project.
+          </p>
+        </header>
+
+        <div class="grid grid--3" role="list">
+
+          <div class="card" data-reveal data-reveal-delay="0" role="listitem">
+            <div class="card__body">
+              <p class="card__eyebrow">Architecture</p>
+              <h3 class="card__title">CSS Cascade Layers</h3>
+              <p class="card__excerpt">
+                Layer order is declared once: <code>reset → tokens → base → components → utilities</code>.
+                Specificity conflicts become a solved problem.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" data-reveal data-reveal-delay="80" role="listitem">
+            <div class="card__body">
+              <p class="card__eyebrow">Design Tokens</p>
+              <h3 class="card__title">Three-Tier Token System</h3>
+              <p class="card__excerpt">
+                Primitives define raw values. Semantic tokens map purpose to primitives.
+                Component tokens scope to their element. Dark mode is a semantic concern.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" data-reveal data-reveal-delay="160" role="listitem">
+            <div class="card__body">
+              <p class="card__eyebrow">Theming</p>
+              <h3 class="card__title">Light &amp; Dark Mode</h3>
+              <p class="card__excerpt">
+                Respects <code>prefers-color-scheme</code> by default. The toggle persists
+                the user's explicit preference in <code>localStorage</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" data-reveal data-reveal-delay="0" role="listitem">
+            <div class="card__body">
+              <p class="card__eyebrow">Typography</p>
+              <h3 class="card__title">Fluid Type Scale</h3>
+              <p class="card__excerpt">
+                Headings use <code>clamp()</code> for fluid sizing between viewport breakpoints.
+                A Major Third scale (1.25) gives clear visual hierarchy.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" data-reveal data-reveal-delay="80" role="listitem">
+            <div class="card__body">
+              <p class="card__eyebrow">Layout</p>
+              <h3 class="card__title">Four Page Templates</h3>
+              <p class="card__excerpt">
+                Home, landing page, article/prose, sidebar layout, and full-width canvas.
+                Each demonstrates different composition patterns.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" data-reveal data-reveal-delay="160" role="listitem">
+            <div class="card__body">
+              <p class="card__eyebrow">JavaScript</p>
+              <h3 class="card__title">Vanilla &amp; Module-Ready</h3>
+              <p class="card__excerpt">
+                Pure ES modules with no build step required for development.
+                The codebase is ready to slot into Vite or any other bundler.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="section bg-sunken">
+      <div class="container">
+        <div class="grid grid--4">
+          <div class="stat" data-reveal>
+            <div class="stat__value">5</div>
+            <div class="stat__label">Page layouts</div>
+          </div>
+          <div class="stat" data-reveal data-reveal-delay="80">
+            <div class="stat__value">3</div>
+            <div class="stat__label">Token tiers</div>
+          </div>
+          <div class="stat" data-reveal data-reveal-delay="160">
+            <div class="stat__value">0</div>
+            <div class="stat__label">Dependencies</div>
+          </div>
+          <div class="stat" data-reveal data-reveal-delay="240">
+            <div class="stat__value">∞</div>
+            <div class="stat__label">Customisability</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Component Showcase -->
+    <section class="section">
+      <div class="container">
+        <header class="section__header">
+          <p class="section__eyebrow">Components</p>
+          <h2 class="section__title">Base components</h2>
+        </header>
+
+        <!-- Buttons -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Buttons</h3>
+          <div class="flex flex-wrap gap-3">
+            <button class="btn btn--primary">Primary</button>
+            <button class="btn btn--secondary">Secondary</button>
+            <button class="btn btn--accent">Accent</button>
+            <button class="btn btn--ghost">Ghost</button>
+            <button class="btn btn--primary btn--sm">Small</button>
+            <button class="btn btn--primary btn--lg">Large</button>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Badges</h3>
+          <div class="flex flex-wrap gap-3">
+            <span class="badge">Default</span>
+            <span class="badge badge--accent">Accent</span>
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Tags</h3>
+          <div class="tag-list">
+            <a href="#" class="tag">Design systems</a>
+            <a href="#" class="tag">CSS architecture</a>
+            <a href="#" class="tag">Cascade layers</a>
+            <a href="#" class="tag">Tokens</a>
+            <a href="#" class="tag">Dark mode</a>
+          </div>
+        </div>
+
+        <!-- Callouts -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Callouts</h3>
+          <div class="flex flex-col gap-4">
+            <div class="callout">
+              <p class="callout__title">Default callout</p>
+              <p>Use callouts to surface important information without interrupting the reading flow.</p>
+            </div>
+            <div class="callout callout--accent">
+              <p class="callout__title">Accent callout</p>
+              <p>Use the accent variant for tips, highlights, or anything you want to draw attention to.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Code</h3>
+          <pre><code>@layer reset, tokens, base, components, utilities;
+
+/* Semantic tokens reference primitives */
+:root {
+  --text-primary:   var(--color-gray-950);
+  --surface-page:   var(--color-gray-50);
+  --accent-default: var(--color-amber-500);
+}</code></pre>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section">
+      <div class="container--narrow text-center">
+        <h2 data-reveal>Ready to start building?</h2>
+        <p class="text-md mt-4 mx-auto" data-reveal>
+          Clone the repo, open <code>index.html</code>, and make it yours.
+          The CLAUDE.md file documents every convention so AI assistants
+          can contribute to your codebase with full context.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4 mt-8" data-reveal>
+          <a href="https://github.com/pdkaizer/modern-web-starter" class="btn btn--primary btn--lg">Clone on GitHub</a>
+          <a href="pages/article.html" class="btn btn--secondary btn--lg">Read the docs</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <p class="site-footer__copy">&copy; 2026 | Peter Kaizer | A Design Bytes Media Project. Built with semantic HTML &amp; modern CSS.</p>
+        <nav class="site-footer__links" aria-label="Footer navigation">
+          <a href="pages/landing.html" class="site-footer__link">Landing</a>
+          <a href="pages/article.html" class="site-footer__link">Article</a>
+          <a href="pages/sidebar.html" class="site-footer__link">Sidebar</a>
+          <a href="pages/full-width.html" class="site-footer__link">Full Width</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
