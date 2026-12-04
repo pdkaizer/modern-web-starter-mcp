@@ -97,6 +97,7 @@ Purpose-named tokens that reference primitives. **Always use these in components
 - `--border-*` — border colors (subtle, default, strong, invert)
 - `--accent-*` — accent/brand colors (default, hover, subtle, muted, **fg**)
 - `--interactive-*` — interactive element colors
+- `--status-*` — status pill colours (success, warning, neutral; each `-fg` and `-bg`)
 - `--shadow-*` — box shadows (sm, md, lg, xl)
 - `--focus-ring` — focus indicator color
 
@@ -341,7 +342,7 @@ Never add JS-injected animations without checking `window.matchMedia('(prefers-r
 
 ### Dark mode coverage
 
-When adding dark-mode overrides in `components.css` (e.g. status pills), always include **both** selectors:
+Prefer a semantic token (as the status pills do with `--status-*`), so the component needs no dark-mode override at all. If a component genuinely needs one (e.g. swapping an icon), always include **both** selectors:
 
 ```css
 /* OS-level dark mode for users who haven't toggled manually */

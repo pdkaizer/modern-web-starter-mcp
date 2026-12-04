@@ -180,13 +180,15 @@
 
 
   /* ── Responsive Visibility ───────────────────────────────────────────────── */
+  /* No !important needed: utilities is the top layer, and these come last in
+     it, so they beat .flex, .block etc. at equal specificity. Keep them last. */
 
   @media (max-width: 768px) {
-    .hide-mobile { display: none !important; }
+    .hide-mobile { display: none; }
   }
 
   @media (min-width: 769px) {
-    .show-mobile { display: none !important; }
+    .show-mobile { display: none; }
   }
 
 }

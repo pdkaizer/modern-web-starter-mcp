@@ -1,4 +1,4 @@
-<!-- Source: https://docs.modern-web-starter.com/layers (web-starter-docs@363c387) -->
+<!-- Source: https://docs.modern-web-starter.com/layers (web-starter-docs@914f4f6) -->
 
 Core concept 01
 
