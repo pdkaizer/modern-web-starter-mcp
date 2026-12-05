@@ -117,7 +117,7 @@ test('create_project copies the template without demo-site files, and never over
     const dir = join(base, 'my-site');
     const ok = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
     assert.ok(!ok.isError, text(ok));
-    for (const f of ['index.html', 'CLAUDE.md', 'README.md', 'LICENSE.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/landing.html']) {
+    for (const f of ['index.html', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'LICENSE.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/landing.html']) {
       assert.ok(existsSync(join(dir, f)), `missing ${f}`);
     }
     assert.ok(!existsSync(join(dir, 'site')), 'site/ should not be copied');
