@@ -107,8 +107,8 @@ These two tokens serve different purposes and must not be confused:
 
 | Token | Value (light) | Value (dark) | Contrast on bg | Use for |
 |-------|--------------|--------------|----------------|---------|
-| `--accent-default` | amber-500 (#d97706) | amber-500 | ~3:1 | Decorative only — borders, backgrounds, sparklines, checkmarks |
-| `--accent-fg` | amber-700 (#b45309) | amber-400 (#f59e0b) | 7.25:1 / 8:1 | **Text and interactive foreground** — eyebrows, links, `.text-accent`, button backgrounds |
+| `--accent-default` | amber-500 (#d97706) | amber-400 (#f59e0b) | ~3:1 | Decorative only — borders, backgrounds, sparklines, checkmarks |
+| `--accent-fg` | amber-700 (#9a3412) | amber-400 (#f59e0b) | 7.25:1 / 8:1 | **Text and interactive foreground** — eyebrows, links, `.text-accent`, button backgrounds |
 
 **Rule:** Any time amber appears as text, an icon color, or a button background, use `--accent-fg`.
 Use `--accent-default` only when the amber is decorative and contrast against it is not required.
