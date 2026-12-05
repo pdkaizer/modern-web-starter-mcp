@@ -1,4 +1,4 @@
-<!-- Source: https://docs.modern-web-starter.com/tokens (web-starter-docs@914f4f6) -->
+<!-- Source: https://docs.modern-web-starter.com/tokens (web-starter-docs@5c8cbc7) -->
 
 Core concept 02
 
