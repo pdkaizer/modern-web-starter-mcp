@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Web Starter MCP</title>
+  <meta name="description" content="Teach your AI assistant the Modern Web Starter: start a branded, accessible site in one conversation, with CSS checked against the starter's rules.">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mcp.modern-web-starter.com/">
+  <meta property="og:title" content="Modern Web Starter MCP">
+  <meta property="og:description" content="Teach your AI assistant the Modern Web Starter: start a branded, accessible site in one conversation, with CSS checked against the starter's rules.">
+  <!-- Add a share image: <meta property="og:image" content="https://your-domain/images/share.png"> -->
+
+  <!-- Preconnect to font origins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Theme init — inline to prevent flash of wrong theme -->
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('theme-preference'); } catch (e) {}
+      var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Analytics: paste your analytics script here, on every page. -->
+
+
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ── Navigation ──────────────────────────────────────────────────────── -->
+  <header>
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="container">
+        <div class="site-nav__inner">
+          <a href="index.html" class="site-nav__logo">Modern Web Starter MCP</a>
+
+          <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <ul class="site-nav__links" id="nav-links" role="list">
+            <li><a href="index.html" class="site-nav__link">Home</a></li>
+            <li><a href="pages/setup.html" class="site-nav__link">Setup</a></li>
+            <li><a href="pages/tools.html" class="site-nav__link">Tools</a></li>
+          </ul>
+
+          <div class="site-nav__actions">
+            <button class="theme-toggle" aria-label="Switch theme">
+              <!-- Sun icon (shown in dark mode) -->
+              <svg class="theme-toggle__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <!-- Moon icon (shown in light mode) -->
+              <svg class="theme-toggle__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M17.5 11.5A7.5 7.5 0 0 1 8.5 2.5a7.5 7.5 0 1 0 9 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ── Main Content ─────────────────────────────────────────────────────── -->
+  <main class="site-main" id="main">
+
+    <section class="hero">
+      <div class="container">
+        <p class="hero__eyebrow">MCP server · free and open source</p>
+        <h1 class="hero__title">Teach your AI assistant the Modern Web Starter</h1>
+        <p class="hero__subtitle">Start a site with your name, pages and brand in one conversation. Your assistant knows the starter's conventions and design tokens, and checks its own CSS before showing it to you.</p>
+        <div class="hero__actions">
+          <a href="pages/setup.html" class="btn btn--primary btn--lg">Set it up</a>
+          <a href="pages/tools.html" class="btn btn--secondary btn--lg">See the tools</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="install-title">
+      <div class="container--narrow prose">
+        <h2 id="install-title">Install</h2>
+        <p>In Claude Code, run:</p>
+        <pre><code>claude mcp add modern-web-starter -- npx -y modern-web-starter-mcp</code></pre>
+        <p>Then ask: <em>“Create a new Modern Web Starter project in ~/Sites/my-site.”</em> Your assistant asks for your site's name and main pages, and offers to apply a brand colour and fonts.</p>
+        <p>Using Claude Desktop, Cursor, VS Code or another client? See <a href="pages/setup.html">Setup</a>. You need Node.js 20 or later.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="can-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 class="section__title" id="can-title">What your assistant can do</h2>
+        </header>
+        <div class="grid grid--3" role="list">
+
+          <div class="card card--interactive" role="listitem">
+            <div class="card__body">
+              <h3 class="card__title"><a href="pages/tools.html#create-project" class="card__link">Start a site</a></h3>
+              <p class="card__excerpt">A home page and a page for each nav item, with your site's name, nav and footer filled in.</p>
+            </div>
+          </div>
+
+          <div class="card card--interactive" role="listitem">
+            <div class="card__body">
+              <h3 class="card__title"><a href="pages/tools.html#brand-tokens" class="card__link">Use your brand</a></h3>
+              <p class="card__excerpt">Your colour and fonts as tokens, with every text and button colour measured to meet WCAG AA in light and dark mode.</p>
+            </div>
+          </div>
+
+          <div class="card card--interactive" role="listitem">
+            <div class="card__body">
+              <h3 class="card__title"><a href="pages/tools.html#add-gallery" class="card__link">Add a gallery</a></h3>
+              <p class="card__excerpt">A gallery page from your own photos, with alt text your assistant drafts and you approve.</p>
+            </div>
+          </div>
+
+          <div class="card card--interactive" role="listitem">
+            <div class="card__body">
+              <h3 class="card__title"><a href="pages/tools.html#check-css" class="card__link">Check its CSS</a></h3>
+              <p class="card__excerpt">Styles outside a layer, hard-coded colours, removed focus outlines and missed dark mode, caught before you see them.</p>
+            </div>
+          </div>
+
+          <div class="card card--interactive" role="listitem">
+            <div class="card__body">
+              <h3 class="card__title"><a href="pages/tools.html#find-token" class="card__link">Pick the right token</a></h3>
+              <p class="card__excerpt">Ask for “a subtle border” or paste a colour, and get the semantic token to use.</p>
+            </div>
+          </div>
+
+          <div class="card card--interactive" role="listitem">
+            <div class="card__body">
+              <h3 class="card__title"><a href="pages/tools.html#read-docs" class="card__link">Follow the conventions</a></h3>
+              <p class="card__excerpt">The starter's rulebook and docs on layers, tokens, dark mode and container queries.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="private-title">
+      <div class="container--narrow prose">
+        <h2 id="private-title">Private by default</h2>
+        <p>The server runs on your own computer. It has no account, no analytics, and sends your files, prompts and code nowhere.</p>
+        <p>Only two tools write files, and only where you say: <code>create_project</code> into an empty folder, and <code>add_gallery</code> into your project. Neither overwrites anything.</p>
+        <p>The sites it makes are yours too: no tracking, and no credit line in the footer. They stay under the starter's own <a href="https://osaasy.dev">O'Saasy License</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="starter-title">
+      <div class="container--narrow prose">
+        <h2 id="starter-title">What's the Modern Web Starter?</h2>
+        <p>A lean HTML, CSS and JavaScript starter for small websites and web apps. No framework and no build step, with CSS cascade layers, a three-tier design token system, light and dark mode, and WCAG 2.1 AA built in. Read more at <a href="https://modern-web-starter.com">modern-web-starter.com</a> and in <a href="https://docs.modern-web-starter.com">the docs</a>.</p>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ── Footer ───────────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <p class="site-footer__copy">&copy; 2026 Modern Web Starter MCP. Built with the <a href="https://modern-web-starter.com" class="site-footer__link">Modern Web Starter</a>.</p>
+        <nav class="site-footer__links" aria-label="Footer navigation">
+          <a href="index.html" class="site-footer__link">Home</a>
+          <a href="pages/setup.html" class="site-footer__link">Setup</a>
+          <a href="pages/tools.html" class="site-footer__link">Tools</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
