@@ -302,7 +302,7 @@ export function relink(html: string, from: string, to: string, moved: Map<string
 }
 
 /** A Markdown section for the project's README, CLAUDE.md and AGENTS.md. */
-export function projectNotes(siteName: string, pages: SitePage[]): string {
+export function projectNotes(siteName: string, pages: SitePage[], brandColor?: string): string {
   return `## This project: ${siteName.trim()}
 
 Created from the Modern Web Starter.
@@ -314,5 +314,8 @@ Created from the Modern Web Starter.
   inventing new patterns. Delete the folder when you no longer need it.
 - The file structure and conventions below describe the starter as a whole; the demo
   pages they mention are now in \`pages/examples/\`.
-`;
+${brandColor ? `- **Brand colour:** the accent tokens use a \`--color-brand-*\` scale generated from ${brandColor}
+  (see css/tokens.css), chosen so text and buttons meet WCAG AA. Where the conventions
+  below say "amber" for accents, read "brand". Warnings still use the amber scale.
+` : ''}`;
 }

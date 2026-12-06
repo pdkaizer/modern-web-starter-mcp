@@ -6,17 +6,23 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { TEMPLATE_DIR } from './data.js';
-import { buildSite, planPages, projectNotes, type SiteOptions, type SitePage } from './site-setup.js';
+import { buildSite, projectNotes, type SiteOptions, type SitePage } from './site-setup.js';
+import { applyBrandToTokensCss, applyFontLink, applyFontsToTokensCss, brandTokens, planFonts, type BrandTokens, type FontOptions, type FontPlan } from './brand.js';
+
+export interface BrandOptions {
+  brandColor?: string;
+  fonts?: FontOptions;
+}
 
 export interface CreateProjectResult {
   directory: string;
   files: string[];
   pages: SitePage[];
+  brand: BrandTokens | null;
+  fonts: FontPlan | null;
 }
 
-export function createProject(directory: string, site: SiteOptions): CreateProjectResult {
-  // Check the site details first, so a bad label never leaves a half-made project.
-  planPages(site);
+export function createProject(directory: string, site: SiteOptions, brandOptions: BrandOptions = {}): CreateProjectResult {
   if (!isAbsolute(directory)) {
     throw new Error(`"${directory}" is not an absolute path. Give the full path of the new project folder.`);
   }
@@ -26,25 +32,40 @@ export function createProject(directory: string, site: SiteOptions): CreateProje
       throw new Error(`"${directory}" already exists and isn't empty. Choose a new folder so nothing is overwritten.`);
     }
   }
+
+  // Work everything out from the template first, so bad details (a clashing page
+  // name, an unusable colour or font) never leave a half-made project.
+  const html = new Map<string, string>();
+  for (const f of ['index.html', ...readdirSync(join(TEMPLATE_DIR, 'pages')).filter((f) => f.endsWith('.html')).map((f) => `pages/${f}`)]) {
+    html.set(f, readFileSync(join(TEMPLATE_DIR, f), 'utf8'));
+  }
+  const built = buildSite(html, site);
+
+  const brand = brandOptions.brandColor ? brandTokens(brandOptions.brandColor) : null;
+  const hasFonts = Boolean(brandOptions.fonts?.heading || brandOptions.fonts?.body);
+  const fonts = hasFonts ? planFonts(brandOptions.fonts!) : null;
+  let tokensCss = readFileSync(join(TEMPLATE_DIR, 'css', 'tokens.css'), 'utf8');
+  if (brand) tokensCss = applyBrandToTokensCss(tokensCss, brand);
+  if (fonts) {
+    tokensCss = applyFontsToTokensCss(tokensCss, fonts);
+    for (const [path, contents] of built.write) built.write.set(path, applyFontLink(contents, fonts));
+  }
+
+  // Now write: the template, then the reader's pages and tokens over it.
   cpSync(TEMPLATE_DIR, directory, { recursive: true, errorOnExist: true, force: false });
   // Stored without the dot because npm drops .gitignore files from packages.
   const gitignore = join(directory, 'gitignore');
   if (existsSync(gitignore)) renameSync(gitignore, join(directory, '.gitignore'));
 
-  // Turn the starter into the reader's site: their pages, with the demos in pages/examples/.
-  const html = new Map<string, string>();
-  for (const f of ['index.html', ...readdirSync(join(directory, 'pages')).filter((f) => f.endsWith('.html')).map((f) => `pages/${f}`)]) {
-    html.set(f, readFileSync(join(directory, f), 'utf8'));
-  }
-  const built = buildSite(html, site);
   for (const from of built.moved.keys()) rmSync(join(directory, from));
   for (const [path, contents] of built.write) {
     mkdirSync(dirname(join(directory, path)), { recursive: true });
     writeFileSync(join(directory, path), contents);
   }
+  writeFileSync(join(directory, 'css', 'tokens.css'), tokensCss);
 
   // Tell the reader (and their assistant) how the project is laid out.
-  const notes = projectNotes(site.siteName, built.pages);
+  const notes = projectNotes(site.siteName, built.pages, brand?.scale.brand);
   for (const doc of ['README.md', 'CLAUDE.md', 'AGENTS.md']) {
     const path = join(directory, doc);
     if (!existsSync(path)) continue;
@@ -53,7 +74,7 @@ export function createProject(directory: string, site: SiteOptions): CreateProje
     writeFileSync(path, heading ? text.replace(heading[0], `${heading[0]}\n${notes}\n`) : `${notes}\n${text}`);
   }
 
-  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort(), pages: built.pages };
+  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort(), pages: built.pages, brand, fonts };
 }
 
 /**

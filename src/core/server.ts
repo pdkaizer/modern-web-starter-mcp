@@ -14,6 +14,18 @@ import { checkCss, formatFindings } from './check-css.js';
 import { describeToken, searchTokens } from './tokens.js';
 import { createProject, describeTemplate } from './create-project.js';
 import { LAYOUTS } from './site-setup.js';
+import { brandTokens, FONT_CATEGORIES, formatBrandInstructions, planFonts, formatRatio } from './brand.js';
+
+// A font the reader wants for headings or body text (create_project and brand_tokens)
+const fontSchema = (role: string) => z.object({
+  family: z.string().trim().min(1).max(60).describe('Font family name as Google Fonts or the foundry writes it, e.g. "Source Sans 3".'),
+  category: z.enum(FONT_CATEGORIES).optional().describe('Its style, for the fallback font: serif, sans-serif, monospace, display or handwriting.'),
+  weights: z.array(z.number().int().min(100).max(900)).max(9).optional().describe(`Weights to load from Google Fonts, only ones the family has. Default: ${role === 'heading' ? '400' : '400, 500, 600 and 700'}.`),
+  googleFonts: z.boolean().optional().describe('Load it from Google Fonts (default true). false if the user will add the font files themselves.'),
+}).optional().describe(`The ${role} font, if the user has one. Omit to keep the starter's.`);
+
+const brandColorSchema = z.string().trim().regex(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Use a hex colour like #2563eb.')
+  .optional().describe("The user's brand colour as hex, e.g. #2563eb. Omit to keep the starter's amber.");
 
 export interface ServerOptions {
   /** Register tools that read or write the reader's files. True locally, false when hosted. */
@@ -87,6 +99,26 @@ export function createServer(options: ServerOptions): McpServer {
     return { content: [{ type: 'text', text }] };
   });
 
+  server.registerTool('brand_tokens', {
+    title: 'Brand colour and fonts as Modern Web Starter tokens',
+    description: [
+      'Turn a brand colour and/or heading and body fonts into edits for an existing Modern Web Starter project: a --color-brand-* scale, the accent and focus-ring tokens for light and dark mode, the font tokens and the Google Fonts <link>.',
+      'Accent shades are chosen by measuring contrast, so text, links and buttons meet WCAG AA (4.5:1) in both modes; if the brand colour itself is too light or dark for text, it is kept for decorative accents and the report explains why.',
+      'Returns the edits to make; it changes no files. For a new project, pass the same options to create_project instead.',
+    ].join(' '),
+    inputSchema: { brandColor: brandColorSchema, headingFont: fontSchema('heading'), bodyFont: fontSchema('body') },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async ({ brandColor, headingFont, bodyFont }) => {
+    try {
+      if (!brandColor && !headingFont && !bodyFont) throw new Error('Give a brandColor, a headingFont or a bodyFont.');
+      const brand = brandColor ? brandTokens(brandColor) : null;
+      const fonts = headingFont || bodyFont ? planFonts({ heading: headingFont, body: bodyFont }) : null;
+      return { content: [{ type: 'text', text: formatBrandInstructions(brand, fonts) }] };
+    } catch (error) {
+      return { isError: true, content: [{ type: 'text', text: (error as Error).message }] };
+    }
+  });
+
   server.registerTool('check_css', {
     title: 'Check CSS against the starter rules',
     description: 'Check CSS for Modern Web Starter rule violations: styles outside a layer, unknown or mismatched layers, !important, hard-coded colours, colour primitives in components, --accent-default used for text, removed focus outlines, specificity hacks and incomplete dark-mode overrides. Pass the CSS text; give the filename (e.g. components.css) to also check it uses the right layer.',
@@ -106,6 +138,7 @@ export function createServer(options: ServerOptions): McpServer {
       description: [
         'Create a new site from the Modern Web Starter in a new, empty folder on this computer.',
         'Before calling this, ask the user for the site\'s name and its main navigation items (for example About, Services, Contact), and offer to add a one-line tagline. Use their words; don\'t make these up. Home is always included.',
+        'Also ask whether they have a brand colour and heading or body fonts; skip any they don\'t have. A brand colour becomes accent tokens that meet WCAG AA in light and dark mode (see brand_tokens).',
         'Each nav item becomes a page: "basic" (a heading and a text section, the default) or a copy of a demo layout to edit: "article" (long-form text with a table of contents), "landing" (marketing sections) or "sidebar" (a listing with a filter sidebar).',
         `It copies ${describeTemplate()}, then makes index.html the home page, adds pages/<name>.html for each nav item with the site name, nav and footer filled in, and moves the starter's showcase, demo layouts and component catalog to pages/examples/ for reference.`,
         'Refuses to write into a folder that already has files in it.',
@@ -118,11 +151,19 @@ export function createServer(options: ServerOptions): McpServer {
           label: z.string().trim().min(1).max(40).describe('Nav label, e.g. "About".'),
           layout: z.enum(LAYOUTS).optional().describe('Page layout: basic (default), article, landing or sidebar.'),
         })).min(1).max(8).describe('The main navigation items, in order, not including Home.'),
+        brandColor: brandColorSchema,
+        headingFont: fontSchema('heading'),
+        bodyFont: fontSchema('body'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    }, async ({ directory, siteName, tagline, navItems }) => {
+    }, async ({ directory, siteName, tagline, navItems, brandColor, headingFont, bodyFont }) => {
       try {
-        const result = createProject(directory, { siteName, tagline, navItems });
+        const result = createProject(directory, { siteName, tagline, navItems }, { brandColor, fonts: { heading: headingFont, body: bodyFont } });
+        const brandLines = result.brand
+          ? ['', `Brand colour ${result.brand.scale.brand} (css/tokens.css):`, ...result.brand.notes.map((n) => `  ${n}`),
+            `  Lowest contrast of any accent text or button: ${formatRatio(Math.min(...[...result.brand.light.checks, ...result.brand.dark.checks].map((c) => c.ratio)))} (AA needs 4.5:1).`]
+          : [];
+        const fontLines = result.fonts ? ['', 'Fonts:', ...result.fonts.notes.map((n) => `  ${n}`)] : [];
         const text = [
           `Created ${siteName} in ${result.directory} (${result.files.length} files).`,
           '',
@@ -131,6 +172,8 @@ export function createServer(options: ServerOptions): McpServer {
           ...result.pages.map((p) => `  ${p.path} — ${p.label}${p.layout === 'basic' ? '' : ` (copy of the ${p.layout} layout, with its demo content to replace)`}`),
           '',
           'pages/examples/ has the starter\'s showcase, demo layouts and component catalog for reference. Delete it when no longer needed.',
+          ...brandLines,
+          ...fontLines,
           '',
           'Next steps:',
           `  cd "${result.directory}" && npx serve .`,

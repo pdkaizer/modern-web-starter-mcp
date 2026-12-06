@@ -28,8 +28,8 @@ test('local server has all tools; hosted server has no file tools', async () => 
   const local = await connect({ fileAccess: true });
   const hosted = await connect({ fileAccess: false });
   const names = async (c) => (await c.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(await names(local), ['check_css', 'create_project', 'find_token', 'read_docs']);
-  assert.deepEqual(await names(hosted), ['check_css', 'find_token', 'read_docs']);
+  assert.deepEqual(await names(local), ['brand_tokens', 'check_css', 'create_project', 'find_token', 'read_docs']);
+  assert.deepEqual(await names(hosted), ['brand_tokens', 'check_css', 'find_token', 'read_docs']);
 });
 
 test('resources: conventions, tokens and every docs page', async () => {
@@ -302,6 +302,56 @@ test('create_project tells the assistant to ask for the site details', async () 
   const tool = (await client.listTools()).tools.find((t) => t.name === 'create_project');
   assert.match(tool.description, /ask the user for the site's name and its main navigation items/);
   assert.deepEqual(tool.inputSchema.required.sort(), ['directory', 'navItems', 'siteName']);
+});
+
+test('brand_tokens returns edits for an existing project, on the hosted server too', async () => {
+  const client = await connect({ fileAccess: false });
+  const call = (args) => client.callTool({ name: 'brand_tokens', arguments: args });
+  const out = text(await call({ brandColor: '#ffd400', bodyFont: { family: 'Inter' } }));
+  assert.match(out, /Brand colour #ffd400/);
+  assert.match(out, /has only 1\.\d:1 against the page/);
+  assert.match(out, /--color-brand-200:\s+#ffd400;/);
+  assert.match(out, /In BOTH dark-mode blocks/);
+  assert.match(out, /--accent-fg:\s+var\(--color-brand-\d+\);/);
+  assert.match(out, /--font-sans:\s+'Inter', system-ui, sans-serif;/);
+  assert.match(out, /fonts\.googleapis\.com\/css2\?family=Instrument\+Serif/);
+  assert.doesNotMatch(out, /✗/);
+  assert.ok((await call({})).isError, 'needs at least one option');
+  assert.ok((await call({ brandColor: 'blue' })).isError, 'rejects a colour that is not hex');
+});
+
+test('create_project applies a brand colour and fonts, or writes nothing', async () => {
+  const client = await connect({ fileAccess: true });
+  const base = mkdtempSync(join(tmpdir(), 'mws-test-'));
+  try {
+    const dir = join(base, 'branded');
+    const result = await client.callTool({ name: 'create_project', arguments: {
+      ...SITE, directory: dir, brandColor: '#2563eb', headingFont: { family: 'Fraunces' }, bodyFont: { family: 'Inter' },
+    } });
+    assert.ok(!result.isError, text(result));
+    assert.match(text(result), /Brand colour #2563eb[\s\S]*Lowest contrast of any accent text or button: \d+(\.\d)?:1/);
+    const tokens = read(dir, 'css/tokens.css');
+    assert.match(tokens, /--color-brand-600:\s+#2563eb;/);
+    assert.match(tokens, /--accent-fg:\s+var\(--color-brand-/);
+    assert.match(tokens, /--font-serif: 'Fraunces'/);
+    for (const f of filesIn(dir).filter((f) => f.endsWith('.html'))) {
+      assert.match(read(dir, f), /family=Fraunces&family=Inter:wght@400;500;600;700/, `${f} should load the brand fonts`);
+    }
+    assert.match(read(dir, 'CLAUDE.md'), /Brand colour:\*\* the accent tokens use a `--color-brand-\*` scale generated from #2563eb/);
+
+    // Without brand options, tokens.css is the starter's.
+    const plain = join(base, 'plain');
+    await client.callTool({ name: 'create_project', arguments: { ...SITE, directory: plain } });
+    assert.equal(read(plain, 'css/tokens.css'), readFileSync('template/css/tokens.css', 'utf8'));
+
+    // An unusable font name is refused before anything is written.
+    const bad = join(base, 'bad');
+    const refused = await client.callTool({ name: 'create_project', arguments: { ...SITE, directory: bad, bodyFont: { family: 'Inter; color: red' } } });
+    assert.ok(refused.isError);
+    assert.ok(!existsSync(bad), 'nothing should be written');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
 
 test('add-component prompt includes the conventions', async () => {
