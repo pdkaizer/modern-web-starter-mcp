@@ -55,6 +55,7 @@
             <li><a href="article.html" class="site-nav__link">Article</a></li>
             <li><a href="sidebar.html" class="site-nav__link">Sidebar</a></li>
             <li><a href="full-width.html" class="site-nav__link">Full Width</a></li>
+            <li><a href="components.html" class="site-nav__link">Components</a></li>
             <li><a href="https://docs.modern-web-starter.com" class="site-nav__link">Documentation</a></li>
           </ul>
           <div class="site-nav__actions">
@@ -258,12 +259,78 @@
       </div>
     </section>
 
+    <!-- FAQ -->
+    <section class="section bg-sunken" id="faq" aria-labelledby="faq-title">
+      <div class="container--narrow">
+        <header class="section__header section__header--full text-center">
+          <p class="section__eyebrow">FAQ</p>
+          <h2 class="section__title" id="faq-title">Questions, answered</h2>
+        </header>
+
+        <!-- The plan answers match the placeholder pricing above; update both together -->
+        <div class="accordion" data-reveal>
+          <details class="accordion__item" name="landing-faq">
+            <summary class="accordion__trigger">Is the Starter plan really free?</summary>
+            <div class="accordion__panel">
+              <p>Yes. Starter includes every page layout, the token system and light and dark mode, with no time limit and no card required.</p>
+            </div>
+          </details>
+          <details class="accordion__item" name="landing-faq">
+            <summary class="accordion__trigger">Can I switch plans later?</summary>
+            <div class="accordion__panel">
+              <p>Any time. Upgrades take effect straight away, and if you downgrade you keep your current plan until the end of the billing period.</p>
+            </div>
+          </details>
+          <details class="accordion__item" name="landing-faq">
+            <summary class="accordion__trigger">Do I need a build step or a framework?</summary>
+            <div class="accordion__panel">
+              <p>No. It's plain HTML, CSS and JavaScript modules, so you can open a page in a browser and start editing. Add a bundler later if your project grows into one.</p>
+            </div>
+          </details>
+          <details class="accordion__item" name="landing-faq">
+            <summary class="accordion__trigger">Is it accessible?</summary>
+            <div class="accordion__panel">
+              <p>It targets WCAG 2.1 AA. Colours meet contrast minimums in both themes, every page has a skip link, components work with a keyboard, and animations respect reduced-motion settings.</p>
+            </div>
+          </details>
+          <details class="accordion__item" name="landing-faq">
+            <summary class="accordion__trigger">How does dark mode work?</summary>
+            <div class="accordion__panel">
+              <p>It follows your visitors' system setting by default, and the theme toggle lets them override it. Their choice is remembered between visits.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Email sign-up -->
+    <section class="section" aria-labelledby="signup-title">
+      <div class="container--narrow">
+        <div class="signup signup--accent" data-reveal>
+          <h2 class="signup__title" id="signup-title">Stay in the loop</h2>
+          <p class="signup__description">Get an email when new layouts and components ship. One message a month, at most.</p>
+          <!-- Replace action with your email provider's form endpoint -->
+          <form class="signup__form" action="#" method="post" data-signup>
+            <label for="signup-email">Email address</label>
+            <div class="signup__row">
+              <input class="signup__input" type="email" id="signup-email" name="email"
+                     autocomplete="email" placeholder="name@example.com" required
+                     aria-describedby="signup-error signup-note" data-signup-input>
+              <button type="submit" class="btn btn--accent signup__submit">Subscribe</button>
+            </div>
+            <p class="signup__error" id="signup-error" aria-live="polite" data-signup-error></p>
+          </form>
+          <p class="signup__note" id="signup-note">Unsubscribe anytime with one click.</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="site-footer">
     <div class="container">
       <div class="site-footer__inner">
-        <p class="site-footer__copy">&copy; 2026 | Peter Kaizer | A Design Bytes Media Project. Built with semantic HTML &amp; modern CSS.</p>
+        <p class="site-footer__copy">&copy; 2026 Modern Web Starter. Built with semantic HTML &amp; modern CSS.</p>
         <nav class="site-footer__links" aria-label="Footer navigation">
           <a href="../index.html" class="site-footer__link">Home</a>
           <a href="article.html" class="site-footer__link">Docs</a>

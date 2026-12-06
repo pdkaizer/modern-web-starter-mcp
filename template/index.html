@@ -61,6 +61,7 @@
             <li><a href="pages/article.html" class="site-nav__link">Article</a></li>
             <li><a href="pages/sidebar.html" class="site-nav__link">Sidebar</a></li>
             <li><a href="pages/full-width.html" class="site-nav__link">Full Width</a></li>
+            <li><a href="pages/components.html" class="site-nav__link">Components</a></li>
             <li><a href="https://docs.modern-web-starter.com" class="site-nav__link">Documentation</a></li>
           </ul>
 
@@ -96,7 +97,6 @@
         </p>
         <div class="hero__actions">
           <a href="pages/landing.html" class="btn btn--primary btn--lg">Explore layouts</a>
-          <a href="https://github.com/pdkaizer/modern-web-starter" class="btn btn--secondary btn--lg">View on GitHub</a>
         </div>
       </div>
     </section>
@@ -265,6 +265,163 @@
           </div>
         </div>
 
+        <!-- Pricing cards -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Pricing cards</h3>
+          <div class="grid grid--2 items-start">
+            <div class="pricing-card">
+              <div class="pricing-card__header">
+                <p class="pricing-card__name">Starter</p>
+                <p class="pricing-card__price"><sup>$</sup>0</p>
+                <p class="pricing-card__period">Free forever</p>
+              </div>
+              <ul class="pricing-card__features" role="list">
+                <li class="pricing-feature">All page layouts</li>
+                <li class="pricing-feature">Token system</li>
+                <li class="pricing-feature">Light &amp; dark mode</li>
+              </ul>
+              <div class="pricing-card__footer">
+                <a href="#" class="btn btn--secondary w-full">Get started</a>
+              </div>
+            </div>
+            <div class="pricing-card pricing-card--featured">
+              <div class="pricing-card__header">
+                <p class="pricing-card__badge">Most popular</p>
+                <p class="pricing-card__name">Pro</p>
+                <p class="pricing-card__price"><sup>$</sup>12</p>
+                <p class="pricing-card__period">per month</p>
+              </div>
+              <ul class="pricing-card__features" role="list">
+                <li class="pricing-feature">Everything in Starter</li>
+                <li class="pricing-feature">Priority support</li>
+                <li class="pricing-feature">Design token export</li>
+              </ul>
+              <div class="pricing-card__footer">
+                <a href="#" class="btn btn--accent w-full">Start free trial</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email sign-up -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Email sign-up</h3>
+          <section class="signup signup--accent" aria-labelledby="signup-title">
+            <h4 class="signup__title" id="signup-title">Get new components first</h4>
+            <p class="signup__description">One short email when something new ships. No spam, ever.</p>
+            <!-- Replace action with your email provider's form endpoint -->
+            <form class="signup__form" action="#" method="post" data-signup>
+              <label for="signup-email">Email address</label>
+              <div class="signup__row">
+                <input class="signup__input" type="email" id="signup-email" name="email"
+                       autocomplete="email" placeholder="name@example.com" required
+                       aria-describedby="signup-error signup-note" data-signup-input>
+                <button type="submit" class="btn btn--accent signup__submit">Subscribe</button>
+              </div>
+              <p class="signup__error" id="signup-error" aria-live="polite" data-signup-error></p>
+            </form>
+            <p class="signup__note" id="signup-note">Unsubscribe anytime with one click.</p>
+          </section>
+        </div>
+
+        <!-- Gallery -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Gallery</h3>
+          <div class="gallery" data-gallery>
+            <ul class="gallery__grid" role="list">
+              <li class="gallery__item">
+                <figure class="gallery__figure">
+                  <a class="gallery__link" href="images/placeholder.svg" data-gallery-item>
+                    <img class="gallery__image" src="images/placeholder.svg" alt="Placeholder image" width="1200" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption class="gallery__caption">Image caption</figcaption>
+                </figure>
+              </li>
+              <li class="gallery__item">
+                <figure class="gallery__figure">
+                  <a class="gallery__link" href="images/placeholder.svg" data-gallery-item>
+                    <img class="gallery__image" src="images/placeholder.svg" alt="Placeholder image" width="1200" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption class="gallery__caption">Image caption</figcaption>
+                </figure>
+              </li>
+              <li class="gallery__item">
+                <figure class="gallery__figure">
+                  <a class="gallery__link" href="images/placeholder.svg" data-gallery-item>
+                    <img class="gallery__image" src="images/placeholder.svg" alt="Placeholder image" width="800" height="1200" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption class="gallery__caption">Image caption</figcaption>
+                </figure>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Accordion -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Accordion</h3>
+          <!-- Items sharing name="showcase-faq" allow one open at a time; remove name to allow several -->
+          <div class="accordion">
+            <details class="accordion__item" name="showcase-faq" open>
+              <summary class="accordion__trigger">Does the accordion need JavaScript?</summary>
+              <div class="accordion__panel">
+                <p>No. It's built on the native <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> elements, so opening, closing and keyboard support come from the browser.</p>
+              </div>
+            </details>
+            <details class="accordion__item" name="showcase-faq">
+              <summary class="accordion__trigger">How do I let several items stay open?</summary>
+              <div class="accordion__panel">
+                <p>Remove the <code>name</code> attribute from the items. Items that share a name behave as a group, where opening one closes the others.</p>
+              </div>
+            </details>
+            <details class="accordion__item" name="showcase-faq">
+              <summary class="accordion__trigger">Does it work in dark mode?</summary>
+              <div class="accordion__panel">
+                <p>Yes. It only uses semantic tokens, so it follows the active theme automatically.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Data table -->
+        <div class="mt-8">
+          <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Data table</h3>
+          <!-- role, label and tabindex let keyboard users scroll the table when it's wider than the screen -->
+          <div class="data-table-wrapper" role="region" aria-labelledby="showcase-table-caption" tabindex="0">
+            <table class="data-table">
+              <caption id="showcase-table-caption">Component status (example data)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Component</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Used on</th>
+                  <th scope="col">Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Accordion</th>
+                  <td><span class="status status--live">Live</span></td>
+                  <td>Home, Landing</td>
+                  <td>Dec 5, 2026</td>
+                </tr>
+                <tr>
+                  <th scope="row">Gallery</th>
+                  <td><span class="status status--review">In review</span></td>
+                  <td>Home, Gallery</td>
+                  <td>Dec 4, 2026</td>
+                </tr>
+                <tr>
+                  <th scope="row">Changelog</th>
+                  <td><span class="status status--draft">Draft</span></td>
+                  <td class="data-table__cell--muted">Not yet used</td>
+                  <td>Dec 4, 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Code -->
         <div class="mt-8">
           <h3 class="text-sm font-semibold tracking-wider uppercase text-secondary mb-4">Code</h3>
@@ -291,7 +448,6 @@
           can contribute to your codebase with full context.
         </p>
         <div class="flex flex-wrap justify-center gap-4 mt-8" data-reveal>
-          <a href="https://github.com/pdkaizer/modern-web-starter" class="btn btn--primary btn--lg">Clone on GitHub</a>
           <a href="pages/article.html" class="btn btn--secondary btn--lg">Read the docs</a>
         </div>
       </div>
@@ -299,16 +455,42 @@
 
   </main>
 
+  <!-- Lightbox: opened by the gallery script; the close button comes first so it gets focus -->
+  <dialog class="lightbox" aria-label="Image viewer" data-lightbox>
+    <button type="button" class="lightbox__control lightbox__control--close" aria-label="Close image viewer" data-lightbox-close>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button type="button" class="lightbox__control lightbox__control--prev" aria-label="Previous image" data-lightbox-prev>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M12.5 4.5L7 10l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <figure class="lightbox__figure">
+      <img class="lightbox__image" alt="" data-lightbox-image>
+      <figcaption class="lightbox__caption" aria-live="polite">
+        <span data-lightbox-caption></span><span class="lightbox__counter" data-lightbox-counter></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="lightbox__control lightbox__control--next" aria-label="Next image" data-lightbox-next>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </dialog>
+
   <!-- ── Footer ───────────────────────────────────────────────────────────── -->
   <footer class="site-footer">
     <div class="container">
       <div class="site-footer__inner">
-        <p class="site-footer__copy">&copy; 2026 | Peter Kaizer | A Design Bytes Media Project. Built with semantic HTML &amp; modern CSS.</p>
+        <p class="site-footer__copy">&copy; 2026 Modern Web Starter. Built with semantic HTML &amp; modern CSS.</p>
         <nav class="site-footer__links" aria-label="Footer navigation">
           <a href="pages/landing.html" class="site-footer__link">Landing</a>
           <a href="pages/article.html" class="site-footer__link">Article</a>
           <a href="pages/sidebar.html" class="site-footer__link">Sidebar</a>
           <a href="pages/full-width.html" class="site-footer__link">Full Width</a>
+          <a href="pages/components.html" class="site-footer__link">Components</a>
         </nav>
       </div>
     </div>

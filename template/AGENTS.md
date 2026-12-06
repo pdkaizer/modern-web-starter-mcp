@@ -22,7 +22,8 @@ JavaScript is vanilla ES modules — no build step required for development.
 │   ├── landing.html            # Marketing landing page layout
 │   ├── article.html            # Long-form prose layout with TOC
 │   ├── sidebar.html            # Content listing with filter sidebar
-│   └── full-width.html         # App shell / dashboard layout
+│   ├── full-width.html         # App shell / dashboard layout
+│   └── components.html         # Component catalog: every component with live examples
 ├── css/
 │   ├── main.css                # Entry point — declares layer order, imports partials
 │   ├── tokens.css              # Design tokens (primitives → semantic → component)
@@ -355,6 +356,8 @@ Prefer a semantic token (as the status pills do with `--status-*`), so the compo
 
 Using only `[data-theme="dark"]` will miss users whose OS is dark but who haven't interacted with the theme toggle.
 
+`js/main.js` also puts an `os-dark` class on `<html>` whenever the OS is dark, so `.os-dark:not([data-theme="light"]) .your-component` covers OS dark mode too. The theme toggle's sun and moon icons use it. Either form satisfies `check_css`.
+
 ### General requirements
 
 - Every page must have a `<a class="skip-link" href="#main">Skip to content</a>` as the first focusable element
@@ -409,6 +412,7 @@ Using only `[data-theme="dark"]` will miss users whose OS is dark but who haven'
 4. Reference only semantic tokens — no primitives, no hardcoded values
 5. Document any component-level CSS custom properties at the top of the block
 6. Add an example to `index.html` in the component showcase section if it's reusable
+7. Add an entry to `pages/components.html` (the component catalog) in the matching section
 
 ---
 

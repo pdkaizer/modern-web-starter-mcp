@@ -8,7 +8,8 @@
 //   data/tokens.json      ← web-starter/css/tokens.css
 //   data/docs/*.md        ← web-starter-docs/*.html (main content as Markdown)
 //   data/docs/index.json  ← list of docs pages
-//   template/             ← web-starter at HEAD, minus the demo-site files
+//   template/             ← web-starter at HEAD, minus the demo-site files and
+//                           gallery images (see withoutGalleryImages)
 //
 // Source folders default to siblings of this repo. Override with
 //   STARTER_DIR=/path/to/web-starter DOCS_DIR=/path/to/web-starter-docs
@@ -19,7 +20,7 @@
 // =============================================================================
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, mkdtempSync, cpSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync, mkdtempSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -180,6 +181,8 @@ const readme = readFileSync(readmePath, 'utf8');
 const demoSection = /\n## The demo site[\s\S]*?\n---\n/;
 if (demoSection.test(readme)) writeFileSync(readmePath, readme.replace(demoSection, '\n'));
 
+withoutGalleryImages(tmp);
+
 cpSync(tmp, TEMPLATE, { recursive: true });
 rmSync(tmp, { recursive: true, force: true });
 
@@ -191,5 +194,69 @@ if (existsSync(dotGitignore)) {
   rmSync(dotGitignore);
 }
 
+// ── Gallery images ────────────────────────────────────────────────────────────
+// The starter's gallery illustrations are demo content for modern-web-starter.com.
+// New projects get no gallery page and no gallery images: the examples that show
+// the gallery, lightbox and cards use images/placeholder.svg instead, and the
+// links to pages/gallery.html are removed. (add_gallery will build a gallery page
+// from the user's own images.)
+//
+// Each edit must match at least once, so a change in the starter fails the build
+// here instead of quietly leaving a broken link in every new project.
+function withoutGalleryImages(dir) {
+  rmSync(join(dir, 'images', 'gallery'), { recursive: true, force: true });
+  rmSync(join(dir, 'pages', 'gallery.html'), { force: true });
+
+  const PAGES = ['index.html', ...readdirSync(join(dir, 'pages')).filter((f) => f.endsWith('.html')).map((f) => `pages/${f}`)];
+  const DOCS = ['README.md', 'CLAUDE.md', 'AGENTS.md'];
+  const edits = [
+    // Nav and footer links to the gallery page
+    { files: PAGES, find: /^[ \t]*<li><a href="(?:pages\/)?gallery\.html" class="site-nav__link">Gallery<\/a><\/li>\n/gm, replace: '' },
+    { files: PAGES, find: /^[ \t]*<a href="(?:pages\/)?gallery\.html" class="site-footer__link">Gallery<\/a>\n/gm, replace: '' },
+    // Home page showcase
+    { files: ['index.html'], find: /^[ \t]*<p[^>]*><a href="pages\/gallery\.html">See the full gallery page<\/a><\/p>\n/gm, replace: '' },
+    // Component catalog: the card example and "Used on" mentions
+    { files: ['pages/components.html'], find: /<a href="gallery\.html" class="card__link">Landscapes<\/a>/g, replace: '<a href="#" class="card__link">Your gallery</a>' },
+    { files: ['pages/components.html'], find: /Twelve illustrations showing the gallery component\./g, replace: 'Link this card to a gallery of your own images.' },
+    { files: ['pages/components.html'], find: /<span class="text-xs text-tertiary">12 images<\/span>/g, replace: '<span class="text-xs text-tertiary">Your images</span>' },
+    { files: ['pages/components.html'], find: /<a href="gallery\.html">Gallery<\/a>, /g, replace: '' },
+    { files: ['pages/components.html'], find: /, <a href="gallery\.html">Gallery<\/a>/g, replace: '' },
+    { files: ['pages/components.html'], find: /copy it from this page or gallery\.html\./g, replace: 'copy it from this page.' },
+    // Images: the placeholder, with honest alt text and captions
+    { files: PAGES, find: /((?:\.\.\/)?images\/)gallery\/[\w-]+\.(?:svg|png|jpe?g|webp|avif)/g, replace: '$1placeholder.svg' },
+    { files: PAGES, find: /(<img class="gallery__image" src="[^"]*placeholder\.svg" alt=")[^"]*"/g, replace: '$1Placeholder image"' },
+    { files: PAGES, find: /(<figcaption class="gallery__caption">)[^<]*(<\/figcaption>)/g, replace: '$1Image caption$2' },
+    // Docs: file trees and the README's layouts list and table
+    { files: DOCS, find: /^│   ├── gallery\.html[^\n]*\n/gm, replace: '' },
+    { files: ['README.md'], find: /^\| `pages\/gallery\.html` \|[^\n]*\n/gm, replace: '' },
+    { files: ['README.md'], find: /full-width\/dashboard, gallery, component catalog/g, replace: 'full-width/dashboard, component catalog' },
+  ];
+
+  const text = new Map();
+  const read = (f) => text.get(f) ?? readFileSync(join(dir, f), 'utf8');
+  for (const { files, find, replace } of edits) {
+    let matched = 0;
+    for (const f of files) {
+      const before = read(f);
+      const after = before.replace(find, replace);
+      if (after !== before) { matched++; text.set(f, after); }
+    }
+    if (!matched) {
+      console.error(`Gallery images: ${find} matched nothing in ${files.join(', ')}. Has the starter changed?`);
+      process.exit(1);
+    }
+  }
+  for (const [f, s] of text) writeFileSync(join(dir, f), s);
+
+  // Nothing a reader opens may still point at the gallery page or its images.
+  for (const f of [...PAGES, ...DOCS]) {
+    const left = read(f).split('\n').filter((l) => /gallery\.html|images\/gallery\//.test(l));
+    if (left.length) {
+      console.error(`Gallery images: ${f} still refers to the gallery page or images:\n  ${left.map((l) => l.trim()).join('\n  ')}`);
+      process.exit(1);
+    }
+  }
+}
+
 console.log(`Built data from web-starter@${starterCommit} and web-starter-docs@${docsCommit}:`);
-console.log(`  ${tokenList.length} tokens, ${docsIndex.length} docs pages, template from git HEAD (minus ${DEMO_SITE_ONLY.join(', ')})`);
+console.log(`  ${tokenList.length} tokens, ${docsIndex.length} docs pages, template from git HEAD (minus ${DEMO_SITE_ONLY.join(', ')} and the gallery images)`);

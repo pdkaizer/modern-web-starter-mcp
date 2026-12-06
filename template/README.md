@@ -12,7 +12,7 @@ No frameworks. No build step required to get going. Strong architectural opinion
 - **Light & dark mode** — respects `prefers-color-scheme`; persistent manual override
 - **Fluid typography** — `clamp()`-based heading scale across viewport widths
 - **Semantic HTML** — accessible, meaningful markup on every page
-- **Four page layouts** — home, landing, article, sidebar, full-width/dashboard
+- **Page layouts** — home, landing, article, sidebar, full-width/dashboard, component catalog
 - **Vanilla JS** — theme toggle, mobile nav, scroll-triggered reveal animations
 - **Open Graph tags** — `og:type`, `og:url`, `og:title`, `og:description`, `og:image` on every page
 - **CLAUDE.md** — comprehensive context file for AI-assisted development
@@ -28,7 +28,8 @@ No frameworks. No build step required to get going. Strong architectural opinion
 │   ├── landing.html            # Marketing landing page layout
 │   ├── article.html            # Long-form prose layout with TOC
 │   ├── sidebar.html            # Content listing with filter sidebar
-│   └── full-width.html         # App shell / dashboard layout
+│   ├── full-width.html         # App shell / dashboard layout
+│   └── components.html         # Component catalog: every component with live examples
 ├── css/
 │   ├── main.css                # Entry point — layer order, imports
 │   ├── tokens.css              # Design tokens (primitives → semantic → component)
@@ -141,6 +142,7 @@ The JavaScript in `js/main.js` manages this automatically:
 | `pages/article.html` | Long-form prose with reading progress, TOC, author card |
 | `pages/sidebar.html` | Content listing with sticky filter sidebar |
 | `pages/full-width.html` | App shell with sidebar nav and data table |
+| `pages/components.html` | Component catalog: every component with a live example, its classes and markup |
 
 ---
 

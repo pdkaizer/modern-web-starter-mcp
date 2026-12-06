@@ -8,6 +8,8 @@
   html {
     font-size: 100%;
     scroll-behavior: smooth;
+    /* Keep jump-link targets clear of the sticky nav (matches initSmoothScroll's offset) */
+    scroll-padding-block-start: calc(var(--nav-height) + var(--space-4));
   }
 
   body {
