@@ -28,6 +28,22 @@ export function createProject(directory: string): CreateProjectResult {
   return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort() };
 }
 
+/**
+ * What create_project copies, for its tool description, read from the template
+ * so it stays right whenever the template is regenerated.
+ * e.g. "index.html, AGENTS.md, …, .gitignore, and the css/, js/ and pages/ folders"
+ */
+export function describeTemplate(): string {
+  const entries = readdirSync(TEMPLATE_DIR, { withFileTypes: true });
+  const name = (n: string) => (n === 'gitignore' ? '.gitignore' : n);
+  const files = entries.filter((e) => !e.isDirectory()).map((e) => name(e.name))
+    .sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.replace(/^\./, '').localeCompare(b.replace(/^\./, ''))));
+  const folders = entries.filter((e) => e.isDirectory()).map((e) => `${e.name}/`).sort();
+  const list = (items: string[]) =>
+    items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  return folders.length ? `${files.join(', ')}, and the ${list(folders)} folders` : list(files);
+}
+
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = join(dir, e.name);
