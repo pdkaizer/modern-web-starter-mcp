@@ -1,8 +1,26 @@
 {
   "name": "modern-web-starter-mcp",
   "version": "0.1.0",
-  "description": "MCP server for the Modern Web Starter: conventions, design tokens, docs and a CSS checker for AI assistants.",
-  "private": true,
+  "description": "MCP server for the Modern Web Starter: conventions, design tokens, docs, a CSS checker, and tools to start a branded, accessible site.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "ai",
+    "css",
+    "design-tokens",
+    "cascade-layers",
+    "accessibility",
+    "starter"
+  ],
+  "homepage": "https://mcp.modern-web-starter.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pdkaizer/modern-web-starter-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pdkaizer/modern-web-starter-mcp/issues"
+  },
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -17,7 +35,8 @@
     "build:data": "node scripts/build-data.mjs",
     "build": "tsc",
     "test": "npm run build && node --test \"test/**/*.test.mjs\"",
-    "inspect": "npm run build && npx @modelcontextprotocol/inspector node dist/entry/stdio.js"
+    "inspect": "npm run build && npx @modelcontextprotocol/inspector node dist/entry/stdio.js",
+    "prepublishOnly": "npm test"
   },
   "engines": {
     "node": ">=20"
