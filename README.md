@@ -5,9 +5,7 @@ An [MCP](https://modelcontextprotocol.io) server that teaches AI assistants how 
 plus a checker for CSS written the starter's way.
 
 Works with Claude Code, Claude Desktop, Cursor, VS Code and any other MCP client.
-
-> **Status: not published yet.** `package.json` is marked `private` so it can't be published by
-> accident. Until it's on npm, use the "Run from this folder" setup below.
+How-to guide: [mcp.modern-web-starter.com](https://mcp.modern-web-starter.com).
 
 ---
 
@@ -89,7 +87,9 @@ Add to `.vscode/mcp.json`:
 }
 ```
 
-### Run from this folder (before it's published)
+### Run from source
+
+To try changes to the server itself:
 
 ```bash
 npm install && npm run build
@@ -102,7 +102,9 @@ For other clients, use `node` as the command and the same path as the argument.
 
 Ask your assistant things like:
 
-- "Create a new Modern Web Starter project in ~/Sites/my-portfolio."
+- "Create a new Modern Web Starter project in ~/Sites/my-portfolio." (it asks for your site's
+  name, nav items, and optionally a brand colour and fonts)
+- "Add a gallery page with the photos in ~/Pictures/trip." (it drafts alt text for you to approve)
 - "Which token should I use for a card's background?"
 - "Add a pricing-card component." (or use the `add-component` prompt)
 - "Check this CSS against the starter's rules."
@@ -125,15 +127,19 @@ src/
 │   ├── server.ts         # createServer({ fileAccess }) registers resources, tools, prompts
 │   ├── check-css.ts      # The CSS checker (pure: CSS in, findings out)
 │   ├── tokens.ts         # Token search
-│   ├── create-project.ts # Local-only: writes the template to disk
+│   ├── site-setup.ts     # Turns the template into the reader's site (pure)
+│   ├── brand.ts          # Brand scale, contrast-checked accents, fonts (pure)
+│   ├── gallery.ts        # Image sizes, alt-text checks, gallery markup (pure)
+│   ├── create-project.ts # Local only: writes a new project to disk
+│   ├── add-gallery.ts    # Local only: copies images, writes a gallery page
 │   └── data.ts           # Loads data/ and template/
 └── entry/
     ├── stdio.ts          # The npm package: stdio transport, fileAccess: true
     └── http.ts           # Hosted version (mcp.modern-web-starter.com): planned, see the file
 data/                     # Generated: conventions, tokens, docs
-template/                 # Generated: the starter, minus demo-site files
+template/                 # Generated: the starter, minus demo-site files and gallery images
 scripts/build-data.mjs    # Generates data/ and template/ from the source repos
-test/server.test.mjs      # End-to-end tests through a real MCP client
+test/                     # End-to-end tests through a real MCP client, plus brand and gallery tests
 ```
 
 **Rule for new tools:** return content instead of writing files, so the tool works in both the
