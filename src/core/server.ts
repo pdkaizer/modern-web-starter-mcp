@@ -13,6 +13,7 @@ import { loadData, readDoc } from './data.js';
 import { checkCss, formatFindings } from './check-css.js';
 import { describeToken, searchTokens } from './tokens.js';
 import { createProject, describeTemplate } from './create-project.js';
+import { LAYOUTS } from './site-setup.js';
 
 export interface ServerOptions {
   /** Register tools that read or write the reader's files. True locally, false when hosted. */
@@ -102,18 +103,38 @@ export function createServer(options: ServerOptions): McpServer {
   if (options.fileAccess) {
     server.registerTool('create_project', {
       title: 'Create a new Modern Web Starter project',
-      description: `Copy a fresh Modern Web Starter into a new, empty folder on this computer: ${describeTemplate()}. Refuses to write into a folder that already has files in it.`,
-      inputSchema: { directory: z.string().min(1).describe('Absolute path of the new project folder. It must not exist yet, or be empty.') },
+      description: [
+        'Create a new site from the Modern Web Starter in a new, empty folder on this computer.',
+        'Before calling this, ask the user for the site\'s name and its main navigation items (for example About, Services, Contact), and offer to add a one-line tagline. Use their words; don\'t make these up. Home is always included.',
+        'Each nav item becomes a page: "basic" (a heading and a text section, the default) or a copy of a demo layout to edit: "article" (long-form text with a table of contents), "landing" (marketing sections) or "sidebar" (a listing with a filter sidebar).',
+        `It copies ${describeTemplate()}, then makes index.html the home page, adds pages/<name>.html for each nav item with the site name, nav and footer filled in, and moves the starter's showcase, demo layouts and component catalog to pages/examples/ for reference.`,
+        'Refuses to write into a folder that already has files in it.',
+      ].join(' '),
+      inputSchema: {
+        directory: z.string().min(1).describe('Absolute path of the new project folder. It must not exist yet, or be empty.'),
+        siteName: z.string().trim().min(1).max(80).describe('The site or app name, exactly as the user gave it. Shown in the nav logo, page titles and footer.'),
+        tagline: z.string().trim().max(200).optional().describe('Optional one-line description of the site, from the user. Used on the home page and in its meta description.'),
+        navItems: z.array(z.object({
+          label: z.string().trim().min(1).max(40).describe('Nav label, e.g. "About".'),
+          layout: z.enum(LAYOUTS).optional().describe('Page layout: basic (default), article, landing or sidebar.'),
+        })).min(1).max(8).describe('The main navigation items, in order, not including Home.'),
+      },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    }, async ({ directory }) => {
+    }, async ({ directory, siteName, tagline, navItems }) => {
       try {
-        const result = createProject(directory);
+        const result = createProject(directory, { siteName, tagline, navItems });
         const text = [
-          `Created a Modern Web Starter project in ${result.directory} (${result.files.length} files).`,
+          `Created ${siteName} in ${result.directory} (${result.files.length} files).`,
+          '',
+          'Pages:',
+          '  index.html — Home',
+          ...result.pages.map((p) => `  ${p.path} — ${p.label}${p.layout === 'basic' ? '' : ` (copy of the ${p.layout} layout, with its demo content to replace)`}`),
+          '',
+          'pages/examples/ has the starter\'s showcase, demo layouts and component catalog for reference. Delete it when no longer needed.',
           '',
           'Next steps:',
           `  cd "${result.directory}" && npx serve .`,
-          '  Edit index.html and the pages in pages/. CLAUDE.md documents every convention.',
+          '  Replace the placeholder text on each page. CLAUDE.md documents every convention.',
         ].join('\n');
         return { content: [{ type: 'text', text }] };
       } catch (error) {

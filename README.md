@@ -20,7 +20,7 @@ Works with Claude Code, Claude Desktop, Cursor, VS Code and any other MCP client
 | `read_docs` | Read the conventions (the starter's CLAUDE.md) or a docs page: layers, tokens, dark mode, container queries. |
 | `find_token` | Find the right token by purpose ("subtle border", "page background"), name ("space-4") or colour ("#9a3412"). Semantic tokens come first. |
 | `check_css` | Check CSS for rule violations: styles outside a layer, wrong layer, `!important`, hard-coded colours, colour primitives in components, `--accent-default` used for text, removed focus outlines, specificity hacks, dark-mode overrides that miss OS dark mode. |
-| `create_project` | Copy a fresh starter into a new, empty folder. Never overwrites. *(Local only.)* |
+| `create_project` | Start a new site in an empty folder. Your assistant asks for the site's name and main nav items, and you get a home page plus a page for each item (basic, or a copy of the article, landing or sidebar layout) with the name, nav and footer filled in. The starter's showcase, demo layouts and component catalog go in `pages/examples/` for reference. Never overwrites. *(Local only.)* |
 
 **Resources:** `modern-web-starter://conventions`, `modern-web-starter://tokens` and
 `modern-web-starter://docs/{page}`.
