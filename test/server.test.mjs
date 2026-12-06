@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -108,6 +108,26 @@ test('check_css: allowed patterns are not flagged', async () => {
   [data-theme="dark"] .pill { color: var(--text-primary); }
 }`;
   assert.match(text(await client.callTool({ name: 'check_css', arguments: { css } })), /^No problems found/);
+});
+
+test('check_css: the starter\'s .os-dark theme-toggle pattern counts as OS dark-mode coverage', async () => {
+  const client = await connect({ fileAccess: false });
+  // As in the starter's components.css: js/main.js sets .os-dark on <html> when the OS is dark.
+  const css = `@layer components {
+  .theme-toggle__sun { display: none; }
+  [data-theme="dark"] .theme-toggle__sun,
+  .os-dark:not([data-theme="light"]) .theme-toggle__sun { display: block; }
+}`;
+  assert.match(text(await client.callTool({ name: 'check_css', arguments: { css, filename: 'components.css' } })), /^No problems found/);
+});
+
+test('create_project description names everything it copies', async () => {
+  const client = await connect({ fileAccess: true });
+  const tool = (await client.listTools()).tools.find((t) => t.name === 'create_project');
+  for (const entry of readdirSync('template', { withFileTypes: true })) {
+    const name = entry.name === 'gitignore' ? '.gitignore' : entry.isDirectory() ? `${entry.name}/` : entry.name;
+    assert.ok(tool.description.includes(name), `description should mention ${name}:\n${tool.description}`);
+  }
 });
 
 test('create_project copies the template without demo-site files, and never overwrites', async () => {

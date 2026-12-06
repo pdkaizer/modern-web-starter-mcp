@@ -195,11 +195,15 @@ export function checkCss(css: string, options: CheckOptions = {}): Finding[] {
   });
 
   // 9. Dark-mode overrides must cover both the explicit theme and the OS preference.
+  // The OS preference can be covered by the media query the conventions show, or by
+  // the starter's own `.os-dark:not([data-theme="light"])` selector: js/main.js sets
+  // `os-dark` on <html> when the OS is dark, and the theme toggle icons use it.
   let explicitDarkLine = 0;
   let hasOsDark = false;
   walk(root, (n) => {
     if (/\[data-theme=["']?dark["']?\]/.test(n.prelude) && !inDarkMedia(n)) explicitDarkLine ||= n.line;
     if (/prefers-color-scheme\s*:\s*dark/.test(n.prelude)) hasOsDark = true;
+    if (/\.os-dark:not\(\[data-theme=["']?light["']?\]\)/.test(n.prelude)) hasOsDark = true;
   });
   if (explicitDarkLine && !hasOsDark && expected !== 'tokens') {
     add('dark-mode-coverage', 'warning', explicitDarkLine,

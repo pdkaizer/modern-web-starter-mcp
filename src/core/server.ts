@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { loadData, readDoc } from './data.js';
 import { checkCss, formatFindings } from './check-css.js';
 import { describeToken, searchTokens } from './tokens.js';
-import { createProject } from './create-project.js';
+import { createProject, describeTemplate } from './create-project.js';
 
 export interface ServerOptions {
   /** Register tools that read or write the reader's files. True locally, false when hosted. */
@@ -102,7 +102,7 @@ export function createServer(options: ServerOptions): McpServer {
   if (options.fileAccess) {
     server.registerTool('create_project', {
       title: 'Create a new Modern Web Starter project',
-      description: 'Copy a fresh Modern Web Starter into a new, empty folder on this computer: index.html, pages/, css/, js/, images/, README.md and CLAUDE.md. Refuses to write into a folder that already has files in it.',
+      description: `Copy a fresh Modern Web Starter into a new, empty folder on this computer: ${describeTemplate()}. Refuses to write into a folder that already has files in it.`,
       inputSchema: { directory: z.string().min(1).describe('Absolute path of the new project folder. It must not exist yet, or be empty.') },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     }, async ({ directory }) => {
