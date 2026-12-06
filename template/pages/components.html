@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Web Starter — Component Catalog</title>
+  <meta name="description" content="Every component in the Modern Web Starter, with live examples, class names and markup.">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/pages/components.html">
+  <meta property="og:title" content="Modern Web Starter — Component Catalog">
+  <meta property="og:description" content="Every component in the Modern Web Starter, with live examples, class names and markup.">
+  <meta property="og:image" content="https://modern-web-starter.com/images/modern-web-OG-image.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('theme-preference'); } catch (e) {}
+      var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-CLucMqAGxMrNtMgkbVxPB.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
+
+  <link rel="stylesheet" href="../css/main.css"></head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header>
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="container">
+        <div class="site-nav__inner">
+          <a href="../index.html" class="site-nav__logo">Modern Web Starter</a>
+          <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <ul class="site-nav__links" id="nav-links" role="list">
+            <li><a href="../index.html" class="site-nav__link">Home</a></li>
+            <li><a href="landing.html" class="site-nav__link">Landing</a></li>
+            <li><a href="article.html" class="site-nav__link">Article</a></li>
+            <li><a href="sidebar.html" class="site-nav__link">Sidebar</a></li>
+            <li><a href="full-width.html" class="site-nav__link">Full Width</a></li>
+            <li><a href="components.html" class="site-nav__link">Components</a></li>
+            <li><a href="https://docs.modern-web-starter.com" class="site-nav__link">Documentation</a></li>
+          </ul>
+          <div class="site-nav__actions">
+            <button class="theme-toggle" aria-label="Switch theme">
+              <svg class="theme-toggle__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <svg class="theme-toggle__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M17.5 11.5A7.5 7.5 0 0 1 8.5 2.5a7.5 7.5 0 1 0 9 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="site-main" id="main">
+
+    <div class="page-header">
+      <div class="container">
+        <p class="page-header__eyebrow">Design system</p>
+        <h1 class="page-header__title">Component catalog</h1>
+        <p class="page-header__lead">Every component in the starter, with a live example, its classes and its markup. Examples follow the theme toggle, so check both modes.</p>
+      </div>
+    </div>
+
+    <div class="py-12">
+      <div class="container">
+        <div class="catalog sidebar-layout">
+
+          <nav class="sidebar-layout__sidebar toc catalog__contents" aria-label="Catalog contents">
+            <p class="toc__title"><a href="#actions" class="toc__link">Actions and labels</a></p>
+            <ul class="toc__list" role="list">
+              <li><a href="#buttons" class="toc__link">Buttons</a></li>
+              <li><a href="#theme-toggle" class="toc__link">Theme toggle</a></li>
+              <li><a href="#badges" class="toc__link">Badges</a></li>
+              <li><a href="#tags" class="toc__link">Tags</a></li>
+              <li><a href="#status-pills" class="toc__link">Status pills</a></li>
+            </ul>
+            <p class="toc__title"><a href="#content" class="toc__link">Content</a></p>
+            <ul class="toc__list" role="list">
+              <li><a href="#cards" class="toc__link">Cards</a></li>
+              <li><a href="#callouts" class="toc__link">Callouts</a></li>
+              <li><a href="#stats" class="toc__link">Stats</a></li>
+              <li><a href="#feature-row" class="toc__link">Feature row</a></li>
+              <li><a href="#testimonials" class="toc__link">Testimonials</a></li>
+              <li><a href="#logo-bar" class="toc__link">Logo bar</a></li>
+              <li><a href="#author-card" class="toc__link">Author card</a></li>
+              <li><a href="#share-links" class="toc__link">Share links</a></li>
+              <li><a href="#post-card" class="toc__link">Post card</a></li>
+              <li><a href="#divider" class="toc__link">Divider</a></li>
+            </ul>
+            <p class="toc__title"><a href="#forms" class="toc__link">Forms and commerce</a></p>
+            <ul class="toc__list" role="list">
+              <li><a href="#email-signup" class="toc__link">Email sign-up</a></li>
+              <li><a href="#sort-bar" class="toc__link">Sort bar</a></li>
+              <li><a href="#pricing-cards" class="toc__link">Pricing cards</a></li>
+            </ul>
+            <p class="toc__title"><a href="#data" class="toc__link">Data</a></p>
+            <ul class="toc__list" role="list">
+              <li><a href="#data-table" class="toc__link">Data table</a></li>
+              <li><a href="#sparkline" class="toc__link">Sparkline</a></li>
+            </ul>
+            <p class="toc__title"><a href="#media" class="toc__link">Media and disclosure</a></p>
+            <ul class="toc__list" role="list">
+              <li><a href="#gallery" class="toc__link">Gallery and lightbox</a></li>
+              <li><a href="#accordion" class="toc__link">Accordion</a></li>
+            </ul>
+            <p class="toc__title"><a href="#navigation" class="toc__link">Navigation</a></p>
+            <ul class="toc__list" role="list">
+              <li><a href="#table-of-contents" class="toc__link">Table of contents</a></li>
+              <li><a href="#filters" class="toc__link">Filter list</a></li>
+            </ul>
+            <p class="toc__title"><a href="#layout" class="toc__link">Layout and page structure</a></p>
+          </nav>
+
+          <div>
+
+          <section class="catalog__section" id="actions" aria-labelledby="actions-title">
+            <h2 class="catalog__section-title" id="actions-title">Actions and labels</h2>
+
+            <div class="catalog__entry" id="buttons">
+              <h3 class="catalog__entry-title">Buttons</h3>
+              <p class="catalog__entry-description">Four styles and two extra sizes. Use <code>&lt;button&gt;</code> for actions and <code>&lt;a&gt;</code> for navigation; both take the same classes.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.btn</code></li>
+                  <li><code>.btn--primary</code></li>
+                  <li><code>.btn--secondary</code></li>
+                  <li><code>.btn--accent</code></li>
+                  <li><code>.btn--ghost</code></li>
+                  <li><code>.btn--sm</code></li>
+                  <li><code>.btn--lg</code></li>
+                </ul>
+                <p>Used on: Every page</p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" class="btn btn--primary">Primary</button>
+                  <button type="button" class="btn btn--secondary">Secondary</button>
+                  <button type="button" class="btn btn--accent">Accent</button>
+                  <button type="button" class="btn btn--ghost">Ghost</button>
+                  <button type="button" class="btn btn--primary btn--sm">Small</button>
+                  <button type="button" class="btn btn--primary btn--lg">Large</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="theme-toggle">
+              <h3 class="catalog__entry-title">Theme toggle</h3>
+              <p class="catalog__entry-description">Switches between light and dark mode and remembers the choice. Any button with this class is wired up automatically, including this one.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.theme-toggle</code></li>
+                  <li><code>.theme-toggle__sun</code></li>
+                  <li><code>.theme-toggle__moon</code></li>
+                </ul>
+                <p>Used on: Every page</p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <button type="button" class="theme-toggle" aria-label="Switch theme">
+                  <svg class="theme-toggle__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <svg class="theme-toggle__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M17.5 11.5A7.5 7.5 0 0 1 8.5 2.5a7.5 7.5 0 1 0 9 9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="badges">
+              <h3 class="catalog__entry-title">Badges</h3>
+              <p class="catalog__entry-description">Small labels for highlighting a word or count, such as "New".</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.badge</code></li>
+                  <li><code>.badge--accent</code></li>
+                </ul>
+                <p>Used on: <a href="../index.html">Home</a>, <a href="landing.html">Landing</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="flex flex-wrap gap-3">
+                  <span class="badge">Default</span>
+                  <span class="badge badge--accent">Accent</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="tags">
+              <h3 class="catalog__entry-title">Tags</h3>
+              <p class="catalog__entry-description">Topic labels, as links or plain text. The vertical variant stacks them.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.tag-list</code></li>
+                  <li><code>.tag</code></li>
+                  <li><code>.tag-list--vertical</code></li>
+                </ul>
+                <p>Used on: <a href="../index.html">Home</a>, <a href="article.html">Article</a>, <a href="sidebar.html">Sidebar</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="tag-list">
+                  <a href="#" class="tag">Design systems</a>
+                  <a href="#" class="tag">Cascade layers</a>
+                  <a href="#" class="tag">Tokens</a>
+                </div>
+                <div class="tag-list tag-list--vertical mt-6">
+                  <span class="tag">CSS</span>
+                  <span class="tag">Architecture</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="status-pills">
+              <h3 class="catalog__entry-title">Status pills</h3>
+              <p class="catalog__entry-description">Coloured status labels with a dot, designed for table columns. The text carries the meaning, so colour is never the only cue.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.status</code></li>
+                  <li><code>.status--live</code></li>
+                  <li><code>.status--draft</code></li>
+                  <li><code>.status--review</code></li>
+                  <li><code>.status--archived</code></li>
+                </ul>
+                <p>Used on: <a href="full-width.html">Full Width</a>, <a href="../index.html">Home</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="flex flex-wrap gap-3">
+                  <span class="status status--live">Live</span>
+                  <span class="status status--draft">Draft</span>
+                  <span class="status status--review">In review</span>
+                  <span class="status status--archived">Archived</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="catalog__section" id="content" aria-labelledby="content-title">
+            <h2 class="catalog__section-title" id="content-title">Content</h2>
+
+            <div class="catalog__entry" id="cards">
+              <h3 class="catalog__entry-title">Cards</h3>
+              <p class="catalog__entry-description">A raised panel for grouped content, with optional image and footer. For a card that's clickable all over, add <code>card--interactive</code> and put <code>card__link</code> on the title link. Its click area stretches over the whole card, and screen readers still hear just the title as the link text. Other links and buttons inside the card stay clickable.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.card</code></li>
+                  <li><code>.card__media</code></li>
+                  <li><code>.card__body</code></li>
+                  <li><code>.card__eyebrow</code></li>
+                  <li><code>.card__title</code></li>
+                  <li><code>.card__excerpt</code></li>
+                  <li><code>.card__footer</code></li>
+                  <li><code>.card--interactive</code></li>
+                  <li><code>.card__link</code></li>
+                </ul>
+                <p>Used on: <a href="../index.html">Home</a>, <a href="full-width.html">Full Width</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="grid grid--2">
+                  <div class="card">
+                    <div class="card__body">
+                      <p class="card__eyebrow">Architecture</p>
+                      <h4 class="card__title">CSS Cascade Layers</h4>
+                      <p class="card__excerpt">Layer order is declared once, so specificity conflicts become a solved problem.</p>
+                    </div>
+                    <div class="card__footer">
+                      <span class="text-xs text-tertiary">5 min read</span>
+                      <a href="article.html" class="btn btn--ghost btn--sm">Read</a>
+                    </div>
+                  </div>
+                  <div class="card card--interactive">
+                    <div class="card__media">
+                      <img src="../images/placeholder.svg" alt="" width="1200" height="800" loading="lazy">
+                    </div>
+                    <div class="card__body">
+                      <p class="card__eyebrow">Gallery</p>
+                      <h4 class="card__title"><a href="#" class="card__link">Your gallery</a></h4>
+                      <p class="card__excerpt">Link this card to a gallery of your own images.</p>
+                    </div>
+                    <div class="card__footer">
+                      <span class="text-xs text-tertiary">Your images</span>
+                      <a href="../images/placeholder.svg" class="btn btn--ghost btn--sm">Full-size cover</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="callouts">
+              <h3 class="catalog__entry-title">Callouts</h3>
+              <p class="catalog__entry-description">Boxed notes that surface important information without interrupting the reading flow.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.callout</code></li>
+                  <li><code>.callout__title</code></li>
+                  <li><code>.callout--accent</code></li>
+                </ul>
+                <p>Used on: <a href="../index.html">Home</a>, <a href="article.html">Article</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="flex flex-col gap-4">
+                  <div class="callout">
+                    <p class="callout__title">Default callout</p>
+                    <p>Use callouts for asides and context.</p>
+                  </div>
+                  <div class="callout callout--accent">
+                    <p class="callout__title">Accent callout</p>
+                    <p>Use the accent variant for tips and highlights.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="stats">
+              <h3 class="catalog__entry-title">Stats</h3>
+              <p class="catalog__entry-description">A large figure with a label. The compact value is the smaller size used inside dashboard cards.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.stat</code></li>
+                  <li><code>.stat__value</code></li>
+                  <li><code>.stat__label</code></li>
+                  <li><code>.stat__value--compact</code></li>
+                </ul>
+                <p>Used on: <a href="../index.html">Home</a>, <a href="full-width.html">Full Width</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="grid grid--3">
+                  <div class="stat">
+                    <div class="stat__value">5</div>
+                    <div class="stat__label">Page layouts</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat__value">3</div>
+                    <div class="stat__label">Token tiers</div>
+                  </div>
+                  <div class="card">
+                    <div class="card__body">
+                      <p class="card__eyebrow">Total views</p>
+                      <p class="stat__value stat__value--compact">24,381</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="feature-row">
+              <h3 class="catalog__entry-title">Feature row</h3>
+              <p class="catalog__entry-description">Text beside a media panel, for walking through features. Alternate rows with <code>--reverse</code>.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.feature-row</code></li>
+                  <li><code>.feature-row__media</code></li>
+                  <li><code>.feature-row--reverse</code></li>
+                </ul>
+                <p>Used on: <a href="landing.html">Landing</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="feature-row">
+                  <div class="feature-row__content">
+                    <p class="card__eyebrow">Token pipeline</p>
+                    <h4>Design decisions, encoded once</h4>
+                    <p class="mt-4">Changing a colour in one place updates it everywhere.</p>
+                    <a href="article.html" class="btn btn--secondary mt-6">Read the guide</a>
+                  </div>
+                  <div class="feature-row__media" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="testimonials">
+              <h3 class="catalog__entry-title">Testimonials</h3>
+              <p class="catalog__entry-description">Quotes with attribution, in a responsive grid. Each one is a <code>&lt;figure&gt;</code> with the quote and a caption.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.testimonials</code></li>
+                  <li><code>.testimonial</code></li>
+                  <li><code>.testimonial__quote</code></li>
+                  <li><code>.testimonial__author</code></li>
+                  <li><code>.testimonial__avatar</code></li>
+                  <li><code>.testimonial__name</code></li>
+                  <li><code>.testimonial__role</code></li>
+                </ul>
+                <p>Used on: <a href="landing.html">Landing</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="testimonials">
+                  <figure class="testimonial">
+                    <blockquote class="testimonial__quote">"The token system clicked immediately."</blockquote>
+                    <figcaption class="testimonial__author">
+                      <div class="testimonial__avatar" aria-hidden="true"></div>
+                      <div>
+                        <p class="testimonial__name">Alex Rivera</p>
+                        <p class="testimonial__role">Lead Designer, Meridian</p>
+                      </div>
+                    </figcaption>
+                  </figure>
+                  <figure class="testimonial">
+                    <blockquote class="testimonial__quote">"Dark mode took one afternoon instead of a week."</blockquote>
+                    <figcaption class="testimonial__author">
+                      <div class="testimonial__avatar" aria-hidden="true"></div>
+                      <div>
+                        <p class="testimonial__name">Sam Okafor</p>
+                        <p class="testimonial__role">Front-end Developer, Northlight</p>
+                      </div>
+                    </figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="logo-bar">
+              <h3 class="catalog__entry-title">Logo bar</h3>
+              <p class="catalog__entry-description">A row of customer or partner names. Replace the placeholders with logo images, each with alt text naming the company.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.logo-bar</code></li>
+                  <li><code>.logo-placeholder</code></li>
+                </ul>
+                <p>Used on: <a href="landing.html">Landing</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="logo-bar">
+                  <span class="logo-placeholder">Acme Co.</span>
+                  <span class="logo-placeholder">Meridian</span>
+                  <span class="logo-placeholder">Studio Four</span>
+                  <span class="logo-placeholder">Northlight</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="author-card">
+              <h3 class="catalog__entry-title">Author card</h3>
+              <p class="catalog__entry-description">A short author byline with avatar, for the end or sidebar of an article.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.author-card</code></li>
+                  <li><code>.author-card__avatar</code></li>
+                  <li><code>.author-card__name</code></li>
+                  <li><code>.author-card__bio</code></li>
+                </ul>
+                <p>Used on: <a href="article.html">Article</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="author-card">
+                  <div class="author-card__avatar" aria-hidden="true"></div>
+                  <div>
+                    <p class="author-card__name">Your Name</p>
+                    <p class="author-card__bio">Designer &amp; developer building for the web.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="share-links">
+              <h3 class="catalog__entry-title">Share links</h3>
+              <p class="catalog__entry-description">A small group of sharing links. The hrefs are placeholders.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.share-links</code></li>
+                  <li><code>.share-link</code></li>
+                </ul>
+                <p>Used on: <a href="article.html">Article</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="share-links">
+                  <a href="#" class="share-link">Copy link</a>
+                  <a href="#" class="share-link">Share on X</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="post-card">
+              <h3 class="catalog__entry-title">Post card</h3>
+              <p class="catalog__entry-description">A full-width linked summary for post listings: date and reading time, title, excerpt and tags.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.post-card</code></li>
+                  <li><code>.post-card__body</code></li>
+                  <li><code>.post-card__meta</code></li>
+                  <li><code>.post-card__title</code></li>
+                  <li><code>.post-card__excerpt</code></li>
+                  <li><code>.post-card__footer</code></li>
+                </ul>
+                <p>Used on: <a href="sidebar.html">Sidebar</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <a href="article.html" class="post-card">
+                  <div class="post-card__body">
+                    <div class="post-card__meta">
+                      <time datetime="2025-03-01">March 1, 2025</time>
+                      <span aria-hidden="true">·</span>
+                      <span>8 min read</span>
+                    </div>
+                    <h4 class="post-card__title">Understanding CSS Cascade Layers</h4>
+                    <p class="post-card__excerpt">How layers eliminate specificity battles.</p>
+                  </div>
+                  <div class="post-card__footer">
+                    <div class="tag-list">
+                      <span class="tag">CSS</span>
+                      <span class="tag">Architecture</span>
+                    </div>
+                    <span class="text-xs text-tertiary">Read more →</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="divider">
+              <h3 class="catalog__entry-title">Divider</h3>
+              <p class="catalog__entry-description">A horizontal rule for separating content. Use it on an <code>&lt;hr&gt;</code>.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.divider</code></li>
+                  <li><code>.divider--thick</code></li>
+                </ul>
+                <p>Used on: Not used on any page yet</p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <hr class="divider">
+                <hr class="divider divider--thick mt-8">
+              </div>
+            </div>
+          </section>
+
+          <section class="catalog__section" id="forms" aria-labelledby="forms-title">
+            <h2 class="catalog__section-title" id="forms-title">Forms and commerce</h2>
+
+            <div class="catalog__entry" id="email-signup">
+              <h3 class="catalog__entry-title">Email sign-up</h3>
+              <p class="catalog__entry-description">A one-field email form with inline, announced validation. Set the form's <code>action</code> to your email provider's endpoint.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.signup</code></li>
+                  <li><code>.signup--accent</code></li>
+                  <li><code>.signup__title</code></li>
+                  <li><code>.signup__description</code></li>
+                  <li><code>.signup__row</code></li>
+                  <li><code>.signup__input</code></li>
+                  <li><code>.signup__submit</code></li>
+                  <li><code>.signup__error</code></li>
+                  <li><code>.signup__note</code></li>
+                </ul>
+                <p>Used on: <a href="../index.html">Home</a>, <a href="landing.html">Landing</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <section class="signup signup--accent" aria-labelledby="catalog-signup-title">
+                  <h4 class="signup__title" id="catalog-signup-title">Get new components first</h4>
+                  <p class="signup__description">One short email when something new ships.</p>
+                  <form class="signup__form" action="#" method="post" data-signup>
+                    <label for="catalog-signup-email">Email address</label>
+                    <div class="signup__row">
+                      <input class="signup__input" type="email" id="catalog-signup-email" name="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="catalog-signup-error catalog-signup-note" data-signup-input>
+                      <button type="submit" class="btn btn--accent signup__submit">Subscribe</button>
+                    </div>
+                    <p class="signup__error" id="catalog-signup-error" aria-live="polite" data-signup-error></p>
+                  </form>
+                  <p class="signup__note" id="catalog-signup-note">Unsubscribe anytime with one click.</p>
+                </section>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="sort-bar">
+              <h3 class="catalog__entry-title">Sort bar</h3>
+              <p class="catalog__entry-description">A results count with a sort control, for the top of a listing.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.sort-bar</code></li>
+                  <li><code>.sort-bar__results</code></li>
+                  <li><code>.sort-bar__controls</code></li>
+                  <li><code>.sort-bar__select</code></li>
+                </ul>
+                <p>Used on: <a href="sidebar.html">Sidebar</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="sort-bar">
+                  <p class="sort-bar__results">12 posts</p>
+                  <div class="sort-bar__controls">
+                    <span>Sort by</span>
+                    <select class="sort-bar__select" aria-label="Sort posts">
+                      <option>Most recent</option>
+                      <option>Oldest first</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="pricing-cards">
+              <h3 class="catalog__entry-title">Pricing cards</h3>
+              <p class="catalog__entry-description">Plan cards with price, feature checklist and call to action. Wrap three in <code>pricing-grid</code>; highlight one with <code>--featured</code>.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.pricing-grid</code></li>
+                  <li><code>.pricing-card</code></li>
+                  <li><code>.pricing-card--featured</code></li>
+                  <li><code>.pricing-card__header</code></li>
+                  <li><code>.pricing-card__badge</code></li>
+                  <li><code>.pricing-card__name</code></li>
+                  <li><code>.pricing-card__price</code></li>
+                  <li><code>.pricing-card__period</code></li>
+                  <li><code>.pricing-card__features</code></li>
+                  <li><code>.pricing-feature</code></li>
+                  <li><code>.pricing-card__footer</code></li>
+                </ul>
+                <p>Used on: <a href="landing.html">Landing</a>, <a href="../index.html">Home</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="grid grid--2 items-start">
+                  <div class="pricing-card">
+                    <div class="pricing-card__header">
+                      <p class="pricing-card__name">Starter</p>
+                      <p class="pricing-card__price"><sup>$</sup>0</p>
+                      <p class="pricing-card__period">Free forever</p>
+                    </div>
+                    <ul class="pricing-card__features" role="list">
+                      <li class="pricing-feature">All page layouts</li>
+                      <li class="pricing-feature">Light &amp; dark mode</li>
+                    </ul>
+                    <div class="pricing-card__footer">
+                      <a href="#" class="btn btn--secondary w-full">Get started</a>
+                    </div>
+                  </div>
+                  <div class="pricing-card pricing-card--featured">
+                    <div class="pricing-card__header">
+                      <p class="pricing-card__badge">Most popular</p>
+                      <p class="pricing-card__name">Pro</p>
+                      <p class="pricing-card__price"><sup>$</sup>12</p>
+                      <p class="pricing-card__period">per month</p>
+                    </div>
+                    <ul class="pricing-card__features" role="list">
+                      <li class="pricing-feature">Everything in Starter</li>
+                      <li class="pricing-feature">Priority support</li>
+                    </ul>
+                    <div class="pricing-card__footer">
+                      <a href="#" class="btn btn--accent w-full">Start free trial</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="catalog__section" id="data" aria-labelledby="data-title">
+            <h2 class="catalog__section-title" id="data-title">Data</h2>
+
+            <div class="catalog__entry" id="data-table">
+              <h3 class="catalog__entry-title">Data table</h3>
+              <p class="catalog__entry-description">A scrollable table with column and row headers. The wrapper's role, label and <code>tabindex</code> let keyboard users scroll it when it's wider than the screen.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.data-table-wrapper</code></li>
+                  <li><code>.data-table-wrapper--inset</code></li>
+                  <li><code>.data-table</code></li>
+                  <li><code>.data-table__link</code></li>
+                  <li><code>.data-table__cell--muted</code></li>
+                </ul>
+                <p>Used on: <a href="full-width.html">Full Width</a>, <a href="../index.html">Home</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="data-table-wrapper" role="region" aria-labelledby="catalog-table-caption" tabindex="0">
+                  <table class="data-table">
+                    <caption id="catalog-table-caption">Recent posts (example data)</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Views</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row"><a href="article.html" class="data-table__link">Cascade layers</a></th>
+                        <td><span class="status status--live">Live</span></td>
+                        <td>4,820</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Dark mode guide</th>
+                        <td><span class="status status--draft">Draft</span></td>
+                        <td class="data-table__cell--muted">Not published</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="sparkline">
+              <h3 class="catalog__entry-title">Sparkline</h3>
+              <p class="catalog__entry-description">A tiny bar chart for showing a trend at a glance. Bar heights come from data, set as <code>--bar-height</code>; <code>role="img"</code> and a label make the trend readable to screen readers.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.sparkline</code></li>
+                  <li><code>.sparkline__bar</code></li>
+                </ul>
+                <p>Used on: <a href="full-width.html">Full Width</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="sparkline" role="img" aria-label="Trending upward">
+                  <div class="sparkline__bar" style="--bar-height: 40%"></div>
+                  <div class="sparkline__bar" style="--bar-height: 55%"></div>
+                  <div class="sparkline__bar" style="--bar-height: 45%"></div>
+                  <div class="sparkline__bar" style="--bar-height: 70%"></div>
+                  <div class="sparkline__bar" style="--bar-height: 90%"></div>
+                  <div class="sparkline__bar" style="--bar-height: 100%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="catalog__section" id="media" aria-labelledby="media-title">
+            <h2 class="catalog__section-title" id="media-title">Media and disclosure</h2>
+
+            <div class="catalog__entry" id="gallery">
+              <h3 class="catalog__entry-title">Gallery and lightbox</h3>
+              <p class="catalog__entry-description">Captioned thumbnails that open a keyboard-accessible viewer. The page also needs the lightbox <code>&lt;dialog&gt;</code>, which sits once at the end of the page; copy it from this page.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.gallery</code></li>
+                  <li><code>.gallery--square</code></li>
+                  <li><code>.gallery__grid</code></li>
+                  <li><code>.gallery__figure</code></li>
+                  <li><code>.gallery__link</code></li>
+                  <li><code>.gallery__image</code></li>
+                  <li><code>.gallery__caption</code></li>
+                  <li><code>.lightbox</code></li>
+                </ul>
+                <p>Used on: <a href="../index.html">Home</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="gallery" data-gallery>
+                  <ul class="gallery__grid" role="list">
+                    <li class="gallery__item">
+                      <figure class="gallery__figure">
+                        <a class="gallery__link" href="../images/placeholder.svg" data-gallery-item>
+                          <img class="gallery__image" src="../images/placeholder.svg" alt="Placeholder image" width="1200" height="800" loading="lazy" decoding="async">
+                        </a>
+                        <figcaption class="gallery__caption">Image caption</figcaption>
+                      </figure>
+                    </li>
+                    <li class="gallery__item">
+                      <figure class="gallery__figure">
+                        <a class="gallery__link" href="../images/placeholder.svg" data-gallery-item>
+                          <img class="gallery__image" src="../images/placeholder.svg" alt="Placeholder image" width="1200" height="800" loading="lazy" decoding="async">
+                        </a>
+                        <figcaption class="gallery__caption">Image caption</figcaption>
+                      </figure>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="accordion">
+              <h3 class="catalog__entry-title">Accordion</h3>
+              <p class="catalog__entry-description">Native <code>&lt;details&gt;</code> disclosures in one panel. Items that share a <code>name</code> open one at a time; leave it off to allow several.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.accordion</code></li>
+                  <li><code>.accordion--flush</code></li>
+                  <li><code>.accordion__item</code></li>
+                  <li><code>.accordion__trigger</code></li>
+                  <li><code>.accordion__panel</code></li>
+                </ul>
+                <p>Used on: <a href="landing.html">Landing</a>, <a href="../index.html">Home</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="accordion">
+                  <details class="accordion__item" name="catalog-faq" open>
+                    <summary class="accordion__trigger">Does it need JavaScript?</summary>
+                    <div class="accordion__panel">
+                      <p>No. Opening, closing and keyboard support come from the browser.</p>
+                    </div>
+                  </details>
+                  <details class="accordion__item" name="catalog-faq">
+                    <summary class="accordion__trigger">Can several items stay open?</summary>
+                    <div class="accordion__panel">
+                      <p>Yes, if you remove the shared <code>name</code> attribute.</p>
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="catalog__section" id="navigation" aria-labelledby="navigation-title">
+            <h2 class="catalog__section-title" id="navigation-title">Navigation</h2>
+
+            <div class="catalog__entry" id="table-of-contents">
+              <h3 class="catalog__entry-title">Table of contents</h3>
+              <p class="catalog__entry-description">An in-page contents list, as in this page's sidebar. Give each one a distinct <code>aria-label</code>.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.toc</code></li>
+                  <li><code>.toc__title</code></li>
+                  <li><code>.toc__list</code></li>
+                  <li><code>.toc__link</code></li>
+                </ul>
+                <p>Used on: <a href="article.html">Article</a>, <a href="components.html">Components</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <nav class="toc" aria-label="Example table of contents">
+                  <p class="toc__title">On this page</p>
+                  <ul class="toc__list" role="list">
+                    <li><a href="#actions" class="toc__link">Actions and labels</a></li>
+                    <li><a href="#content" class="toc__link">Content</a></li>
+                    <li><a href="#data" class="toc__link">Data</a></li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+
+            <div class="catalog__entry" id="filters">
+              <h3 class="catalog__entry-title">Filter list</h3>
+              <p class="catalog__entry-description">Grouped filter links with counts, for a listing sidebar. Mark the active filter with <code>is-active</code> and <code>aria-current</code>.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.filter-group</code></li>
+                  <li><code>.filter-group__title</code></li>
+                  <li><code>.filter-list</code></li>
+                  <li><code>.filter-item</code></li>
+                  <li><code>.filter-item__count</code></li>
+                </ul>
+                <p>Used on: <a href="sidebar.html">Sidebar</a></p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <div class="filter-group">
+                  <p class="filter-group__title">Topic</p>
+                  <ul class="filter-list" role="list">
+                    <li><a href="#" class="filter-item is-active" aria-current="true">All posts <span class="filter-item__count">12</span></a></li>
+                    <li><a href="#" class="filter-item">Design systems <span class="filter-item__count">5</span></a></li>
+                    <li><a href="#" class="filter-item">Tooling <span class="filter-item__count">2</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="catalog__section" id="layout" aria-labelledby="layout-title">
+            <h2 class="catalog__section-title" id="layout-title">Layout and page structure</h2>
+            <div class="catalog__entry">
+              <p class="catalog__entry-description mb-6">These frame whole pages, so they're shown where they live rather than demoed here.</p>
+              <div class="data-table-wrapper" role="region" aria-labelledby="layout-table-caption" tabindex="0">
+                <table class="data-table">
+                  <caption id="layout-table-caption" class="sr-only">Layout components, their classes and where they're used</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Component</th>
+                      <th scope="col">Classes</th>
+                      <th scope="col">What it does</th>
+                      <th scope="col">See it on</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Site navigation</th>
+                      <td><code>.site-nav</code> <code>.nav-toggle</code></td>
+                      <td>The sticky header with links, mobile menu button and theme toggle.</td>
+                      <td>Every page</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Skip link</th>
+                      <td><code>.skip-link</code></td>
+                      <td>The first focusable element on every page; jumps past the nav.</td>
+                      <td>Every page</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Footer</th>
+                      <td><code>.site-footer</code></td>
+                      <td>Copyright line and secondary links.</td>
+                      <td>Every page</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Containers</th>
+                      <td><code>.container</code> <code>.container--wide</code> <code>.container--narrow</code></td>
+                      <td>Centred max-width wrappers: 1280px, 1024px, 760px.</td>
+                      <td>Every page</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Section</th>
+                      <td><code>.section</code> <code>.section__header</code> <code>.section__eyebrow</code> <code>.section__title</code> <code>.section__description</code></td>
+                      <td>Page sections with spacing and an optional heading block.</td>
+                      <td><a href="../index.html">Home</a>, <a href="landing.html">Landing</a></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Grid</th>
+                      <td><code>.grid</code> <code>.grid--2</code> <code>.grid--3</code> <code>.grid--4</code> <code>.grid--auto-fill</code></td>
+                      <td>Responsive column grids that collapse on small screens.</td>
+                      <td><a href="../index.html">Home</a>, <a href="landing.html">Landing</a>, <a href="full-width.html">Full Width</a></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Page header</th>
+                      <td><code>.page-header</code></td>
+                      <td>Eyebrow, title and lead at the top of an inner page.</td>
+                      <td><a href="article.html">Article</a>, <a href="sidebar.html">Sidebar</a></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Hero</th>
+                      <td><code>.hero</code> <code>.landing-hero</code></td>
+                      <td>Large opening sections for the home and landing pages.</td>
+                      <td><a href="../index.html">Home</a>, <a href="landing.html">Landing</a></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Sidebar layout</th>
+                      <td><code>.sidebar-layout</code> <code>.sidebar-layout__sidebar</code></td>
+                      <td>Sticky sidebar beside the main column; stacks on small screens.</td>
+                      <td><a href="sidebar.html">Sidebar</a>, <a href="components.html">Components</a></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Article layout</th>
+                      <td><code>.article-layout</code> <code>.prose</code> <code>.reading-progress</code></td>
+                      <td>Long-form reading layout with contents, styled prose and a progress bar.</td>
+                      <td><a href="article.html">Article</a></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">App shell</th>
+                      <td><code>.app-shell</code> <code>.app-sidebar</code> <code>.app-content</code> <code>.app-topbar</code></td>
+                      <td>Dashboard frame with its own sidebar navigation.</td>
+                      <td><a href="full-width.html">Full Width</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Lightbox: opened by the gallery script; the close button comes first so it gets focus -->
+  <dialog class="lightbox" aria-label="Image viewer" data-lightbox>
+    <button type="button" class="lightbox__control lightbox__control--close" aria-label="Close image viewer" data-lightbox-close>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button type="button" class="lightbox__control lightbox__control--prev" aria-label="Previous image" data-lightbox-prev>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M12.5 4.5L7 10l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <figure class="lightbox__figure">
+      <img class="lightbox__image" alt="" data-lightbox-image>
+      <figcaption class="lightbox__caption" aria-live="polite">
+        <span data-lightbox-caption></span><span class="lightbox__counter" data-lightbox-counter></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="lightbox__control lightbox__control--next" aria-label="Next image" data-lightbox-next>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <p class="site-footer__copy">&copy; 2026 Modern Web Starter. Built with semantic HTML &amp; modern CSS.</p>
+        <nav class="site-footer__links" aria-label="Footer navigation">
+          <a href="../index.html" class="site-footer__link">Home</a>
+          <a href="landing.html" class="site-footer__link">Landing</a>
+          <a href="article.html" class="site-footer__link">Article</a>
+          <a href="sidebar.html" class="site-footer__link">Sidebar</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

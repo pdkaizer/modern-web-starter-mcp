@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative as relativePath } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -57,6 +57,8 @@ test('find_token: by purpose, by name and by colour', async () => {
   assert.match((await find('accent-default')), /Decorative only/);
   assert.match((await find('color-gray-600')), /Colour primitive/);
   assert.match((await find('zzzz-nothing')), /No token matches/);
+  assert.match((await find('error')), /--status-error-fg/);
+  assert.match((await find('modal backdrop')).split('\n')[0], /^--surface-scrim /);
 });
 
 test('check_css: clean component CSS passes', async () => {
@@ -137,7 +139,7 @@ test('create_project copies the template without demo-site files, and never over
     const dir = join(base, 'my-site');
     const ok = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
     assert.ok(!ok.isError, text(ok));
-    for (const f of ['index.html', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'LICENSE.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/landing.html']) {
+    for (const f of ['index.html', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'LICENSE.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/landing.html', 'pages/components.html', 'images/placeholder.svg']) {
       assert.ok(existsSync(join(dir, f)), `missing ${f}`);
     }
     assert.ok(!existsSync(join(dir, 'site')), 'site/ should not be copied');
@@ -158,6 +160,49 @@ test('create_project copies the template without demo-site files, and never over
     writeFileSync(file, 'x');
     const onFile = await client.callTool({ name: 'create_project', arguments: { directory: file } });
     assert.ok(onFile.isError);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// Every file in a folder, as paths relative to it
+const filesIn = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile()).map((e) => relativePath(dir, join(e.parentPath ?? e.path, e.name)));
+
+test('a new project is complete, generic and has no gallery demo images', async () => {
+  const client = await connect({ fileAccess: true });
+  const base = mkdtempSync(join(tmpdir(), 'mws-test-'));
+  try {
+    const dir = join(base, 'site');
+    const result = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
+    assert.ok(!result.isError, text(result));
+    const files = filesIn(dir);
+
+    // The gallery illustrations are demo content: new projects get the placeholder instead.
+    assert.ok(!files.some((f) => f.startsWith(join('images', 'gallery'))), 'images/gallery/ should not be copied');
+    assert.ok(!files.includes(join('pages', 'gallery.html')), 'pages/gallery.html should not be copied');
+
+    // Nothing points to the starter's author, apart from the licence holder.
+    for (const f of files.filter((f) => /\.(html|css|js|md|svg)$/.test(f) && f !== 'LICENSE.md')) {
+      assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /Peter Kaizer|pdkaizer|Design Bytes/i, `${f} names the starter's author`);
+    }
+    assert.match(readFileSync(join(dir, 'LICENSE.md'), 'utf8'), /Copyright © \d{4}, Design Bytes Media\./);
+
+    // Every local link, image, script and stylesheet resolves, including #anchors on other pages.
+    const problems = [];
+    for (const page of files.filter((f) => f.endsWith('.html'))) {
+      const html = readFileSync(join(dir, page), 'utf8');
+      for (const [, url] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+        if (/^(?:[a-z]+:|\/\/)/i.test(url)) continue;
+        const [path, hash] = url.split('#');
+        const target = path ? join(dirname(join(dir, page)), path) : join(dir, page);
+        if (!existsSync(target)) { problems.push(`${page}: ${url} does not exist`); continue; }
+        if (hash && target.endsWith('.html') && !readFileSync(target, 'utf8').includes(`id="${hash}"`)) {
+          problems.push(`${page}: ${url} has no #${hash}`);
+        }
+      }
+    }
+    assert.deepEqual(problems, []);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

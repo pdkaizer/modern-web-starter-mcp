@@ -151,20 +151,21 @@
         <div class="card" data-reveal>
           <div class="card__body card__body--flush-bottom">
             <div class="card__section-header">
-              <h2 class="card__section-title">Recent content</h2>
+              <h2 class="card__section-title" id="recent-content-title">Recent content</h2>
               <a href="sidebar.html" class="btn btn--ghost btn--sm">View all</a>
             </div>
           </div>
-          <div class="data-table-wrapper data-table-wrapper--inset">
+          <div class="data-table-wrapper data-table-wrapper--inset" role="region" aria-labelledby="recent-content-title" tabindex="0">
             <table class="data-table">
+              <caption class="sr-only">Recent content, with each post's status, category, views, trend and last update</caption>
               <thead>
                 <tr>
-                  <th>Title</th>
-                  <th>Status</th>
-                  <th>Category</th>
-                  <th>Views</th>
-                  <th>Trend</th>
-                  <th>Updated</th>
+                  <th scope="col">Title</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Views</th>
+                  <th scope="col">Trend</th>
+                  <th scope="col">Updated</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +175,7 @@
                   <td>CSS Architecture</td>
                   <td>4,820</td>
                   <td>
-                    <div class="sparkline" aria-label="Trending upward">
+                    <div class="sparkline" role="img" aria-label="Trending upward">
                       <div class="sparkline__bar" style="--bar-height: 40%"></div>
                       <div class="sparkline__bar" style="--bar-height: 55%"></div>
                       <div class="sparkline__bar" style="--bar-height: 45%"></div>
@@ -192,7 +193,7 @@
                   <td>Design Systems</td>
                   <td>3,102</td>
                   <td>
-                    <div class="sparkline" aria-label="Steady">
+                    <div class="sparkline" role="img" aria-label="Steady">
                       <div class="sparkline__bar" style="--bar-height: 60%"></div>
                       <div class="sparkline__bar" style="--bar-height: 65%"></div>
                       <div class="sparkline__bar" style="--bar-height: 58%"></div>
@@ -210,7 +211,7 @@
                   <td>CSS</td>
                   <td>2,655</td>
                   <td>
-                    <div class="sparkline" aria-label="Moderate">
+                    <div class="sparkline" role="img" aria-label="Moderate">
                       <div class="sparkline__bar" style="--bar-height: 80%"></div>
                       <div class="sparkline__bar" style="--bar-height: 70%"></div>
                       <div class="sparkline__bar" style="--bar-height: 60%"></div>

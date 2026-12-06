@@ -406,6 +406,42 @@
     transform: scale(1.03);
   }
 
+  /* Stretched link: put .card__link on the card's main link (usually the title).
+     Its ::after covers the whole card, so the entire card is clickable while the
+     link's accessible name stays just the title. */
+  .card--interactive {
+    position: relative;
+  }
+
+  .card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Focus: ring the whole card instead of just the title, drawn inside the
+     card's edge because the card clips overflow */
+  .card__link:focus-visible {
+    outline: none;
+  }
+
+  .card__link:focus-visible::after {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: calc(var(--space-1) / -2);
+  }
+
+  /* Other links and buttons in the card stay clickable above the stretched link */
+  .card--interactive :is(a, button):not(.card__link) {
+    position: relative;
+    z-index: 1;
+  }
+
   .card__body {
     padding: var(--space-6);
   }
@@ -757,6 +793,476 @@
     font-size: var(--size-sm);
     margin-block-start: 0;
     max-inline-size: none;
+  }
+
+
+  /* ── Email sign-up ───────────────────────────────────────────────────────── */
+  /*
+   * Panel with a heading, short pitch and a one-field email form.
+   * Variants: .signup--accent (amber-tinted panel)
+   * JS hooks: [data-signup] on the form, [data-signup-input], [data-signup-error]
+   *
+   * Component tokens:
+   *   --signup-padding  inner padding of the panel
+   *   --signup-radius   corner radius of the panel
+   */
+
+  .signup {
+    --signup-padding: var(--space-8);
+    --signup-radius:  var(--radius-xl);
+
+    padding: var(--signup-padding);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--signup-radius);
+    background-color: var(--surface-sunken);
+  }
+
+  .signup--accent {
+    background-color: var(--accent-subtle);
+    border-color: var(--accent-muted);
+  }
+
+  .signup__title {
+    font-family: var(--font-serif);
+    font-size: clamp(var(--size-lg), 2.5vw, var(--size-2xl));
+    line-height: var(--leading-tight);
+    color: var(--text-primary);
+    margin-block-end: var(--space-2);
+  }
+
+  .signup__description {
+    font-size: var(--size-sm);
+    color: var(--text-secondary);
+    margin-block-end: var(--space-6);
+  }
+
+  .signup__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .signup__input {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+
+  .signup__input[aria-invalid="true"] {
+    border-color: var(--status-error-fg);
+  }
+
+  .signup__submit {
+    flex: 0 0 auto;
+  }
+
+  .signup__error {
+    margin-block-start: var(--space-2);
+    font-size: var(--size-xs);
+    font-weight: var(--weight-medium);
+    color: var(--status-error-fg);
+  }
+
+  .signup__error:empty {
+    display: none;
+  }
+
+  .signup__note {
+    margin-block-start: var(--space-4);
+    font-size: var(--size-xs);
+    color: var(--text-tertiary);
+  }
+
+  @media (max-width: 480px) {
+    .signup { --signup-padding: var(--space-6); }
+    .signup__submit { flex-basis: 100%; }
+  }
+
+
+  /* ── Gallery ─────────────────────────────────────────────────────────────── */
+  /*
+   * Responsive grid of captioned thumbnails. Each thumbnail links to the
+   * full-size image, so it works without JS; with JS the link opens .lightbox.
+   * Variants: .gallery--square (1:1 thumbnails)
+   * JS hooks: [data-gallery] on the block, [data-gallery-item] on each link
+   *
+   * Component tokens:
+   *   --gallery-min-width  narrowest a column may get before the grid reflows
+   *   --gallery-gap        space between thumbnails
+   *   --gallery-ratio      thumbnail aspect ratio (images are cropped to fit)
+   */
+
+  .gallery {
+    --gallery-min-width: 280px;
+    --gallery-gap:       var(--space-6);
+    --gallery-ratio:     4 / 3;
+  }
+
+  .gallery--square {
+    --gallery-ratio: 1;
+  }
+
+  .gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-min-width)), 1fr));
+    gap: var(--gallery-gap);
+  }
+
+  .gallery__figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .gallery__link {
+    display: block;
+    aspect-ratio: var(--gallery-ratio);
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-sunken);
+    transition: box-shadow var(--duration-normal) var(--ease-out);
+  }
+
+  .gallery__link:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .gallery__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .gallery__link:hover .gallery__image {
+    transform: scale(1.03);
+  }
+
+  .gallery__caption {
+    font-size: var(--size-xs);
+    color: var(--text-secondary);
+  }
+
+
+  /* ── Lightbox ────────────────────────────────────────────────────────────── */
+  /*
+   * Modal image viewer built on <dialog>, opened by .gallery via JS.
+   * The native dialog traps focus and closes on Esc.
+   * JS hooks: [data-lightbox], [data-lightbox-image], [data-lightbox-caption],
+   *           [data-lightbox-counter], [data-lightbox-prev|next|close]
+   *
+   * Component tokens:
+   *   --lightbox-gap  space between the image, controls and caption
+   */
+
+  .lightbox {
+    --lightbox-gap: var(--space-4);
+
+    width: min(100% - var(--space-8), var(--layout-max-width));
+    max-width: none;
+    max-height: calc(100dvh - var(--space-8));
+    margin: auto;
+    padding: var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--lightbox-gap);
+    align-items: center;
+  }
+
+  .lightbox::backdrop {
+    background-color: var(--surface-scrim);
+  }
+
+  :root:has(.lightbox[open]) {
+    overflow: hidden;
+  }
+
+  .lightbox__figure {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .lightbox__image {
+    max-width: 100%;
+    max-height: calc(100dvh - var(--space-32));
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+  }
+
+  .lightbox__caption {
+    font-size: var(--size-sm);
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  .lightbox__counter {
+    margin-inline-start: var(--space-2);
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .lightbox__control:hover {
+    background-color: var(--surface-sunken);
+  }
+
+  .lightbox__control svg {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+
+  .lightbox__control:focus-visible {
+    border-radius: var(--radius-full);
+  }
+
+  .lightbox__control--close { grid-column: 3; grid-row: 1; align-self: start; }
+  .lightbox__control--prev  { grid-column: 1; grid-row: 2; }
+  .lightbox__control--next  { grid-column: 3; grid-row: 2; }
+
+  @media (max-width: 600px) {
+    .lightbox[open] {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr auto;
+    }
+    .lightbox__figure          { grid-column: 1 / -1; grid-row: 2; }
+    .lightbox__control--close  { grid-column: 2; grid-row: 1; justify-self: end; }
+    .lightbox__control--prev   { grid-column: 1; grid-row: 3; justify-self: start; }
+    .lightbox__control--next   { grid-column: 2; grid-row: 3; justify-self: end; }
+  }
+
+
+  /* ── Accordion ───────────────────────────────────────────────────────────── */
+  /*
+   * A stack of disclosures sharing one border, built on native <details>/<summary>,
+   * so it is keyboard- and screen-reader-accessible with no JS.
+   * Give every item the same name="" attribute to allow only one open at a time.
+   * Variants: .accordion--flush (no outer border, for use inside a card or panel)
+   *
+   * Component tokens:
+   *   --accordion-radius          outer corner radius
+   *   --accordion-padding-block   vertical padding of triggers and panels
+   *   --accordion-padding-inline  horizontal padding of triggers and panels
+   */
+
+  .accordion {
+    --accordion-radius:         var(--radius-lg);
+    --accordion-padding-block:  var(--space-4);
+    --accordion-padding-inline: var(--space-5);
+
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--accordion-radius);
+    background-color: var(--surface-raised);
+    overflow: hidden;
+  }
+
+  .accordion--flush {
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .accordion__item {
+    border: none;
+    border-radius: 0;
+  }
+
+  .accordion__item + .accordion__item {
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .accordion__trigger {
+    padding: var(--accordion-padding-block) var(--accordion-padding-inline);
+    font-size: var(--size-sm);
+    color: var(--text-primary);
+  }
+
+  .accordion__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .accordion__trigger:focus-visible {
+    outline-offset: calc(var(--space-1) * -1);
+  }
+
+  /* Chevron: points down when closed, up when open */
+  .accordion__trigger::after {
+    content: '';
+    flex-shrink: 0;
+    width: var(--space-2);
+    height: var(--space-2);
+    margin-inline-end: var(--space-1);
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    color: var(--text-tertiary);
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .accordion__item[open] > .accordion__trigger::after {
+    transform: translateY(25%) rotate(-135deg);
+  }
+
+  .accordion__panel {
+    padding: 0 var(--accordion-padding-inline) var(--accordion-padding-block);
+    border: none;
+    font-size: var(--size-sm);
+    color: var(--text-secondary);
+  }
+
+  .accordion__panel > * + * {
+    margin-block-start: var(--space-3);
+  }
+
+  /* Smooth open/close where the browser can animate to height: auto */
+  @supports (interpolate-size: allow-keywords) {
+    .accordion {
+      interpolate-size: allow-keywords;
+    }
+
+    .accordion__item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--duration-normal) var(--ease-out),
+        content-visibility var(--duration-normal) allow-discrete;
+    }
+
+    .accordion__item[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+
+  /* ── Catalog ─────────────────────────────────────────────────────────────── */
+  /*
+   * Component catalog page (pages/components.html): a contents sidebar plus one
+   * entry per component with a description, its classes, a live example and
+   * its markup. JS hook: [data-catalog-example] gets a "View markup" disclosure.
+   *
+   * Component tokens:
+   *   --catalog-entry-gap  space between entries
+   */
+
+  .catalog {
+    --catalog-entry-gap: var(--space-12);
+  }
+
+  /* Long contents list: scrolls inside the sticky sidebar instead of overflowing */
+  .catalog__contents {
+    max-block-size: calc(100dvh - var(--nav-height) - var(--space-16));
+    overflow-y: auto;
+    padding-inline-end: var(--space-2);
+  }
+
+  .catalog__contents .toc__title:not(:first-child) {
+    margin-block-start: var(--space-6);
+  }
+
+  .catalog__section + .catalog__section {
+    margin-block-start: var(--space-20);
+  }
+
+  .catalog__section-title {
+    padding-block-end: var(--space-4);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .catalog__entry {
+    padding-block-start: var(--catalog-entry-gap);
+  }
+
+  .catalog__entry-title {
+    font-family: var(--font-sans);
+    font-size: var(--size-md);
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+    margin-block-end: var(--space-2);
+  }
+
+  .catalog__entry-description {
+    font-size: var(--size-sm);
+    color: var(--text-secondary);
+  }
+
+  .catalog__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    margin-block: var(--space-3) var(--space-5);
+    font-size: var(--size-xs);
+    color: var(--text-tertiary);
+  }
+
+  .catalog__classes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .catalog__classes code {
+    font-size: var(--size-xs);
+  }
+
+  .catalog__example {
+    padding: var(--space-8);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-page);
+  }
+
+  .catalog__code {
+    margin-block-start: var(--space-3);
+  }
+
+  .catalog__code pre {
+    max-block-size: calc(var(--space-32) * 3);
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  @media (max-width: 900px) {
+    /* Sidebar stacks above the content here, so the list needn't scroll on its own */
+    .catalog__contents {
+      max-block-size: none;
+      overflow-y: visible;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .catalog__example { padding: var(--space-5); }
   }
 
 
@@ -1572,6 +2078,46 @@
   .data-table__cell--muted {
     color: var(--text-secondary);
     font-style: italic;
+  }
+
+  /* Scrollable region: focusable so keyboard users can scroll wide tables.
+     Ring drawn inside the edge so a parent with overflow: hidden can't clip it. */
+  .data-table-wrapper:focus-visible {
+    outline-offset: calc(var(--space-1) / -2);
+  }
+
+  .data-table caption {
+    padding: var(--space-4) var(--space-5);
+    border-block-end: 1px solid var(--border-subtle);
+    font-size: var(--size-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+    text-align: start;
+  }
+
+  /* With a visible caption on top, the header row no longer touches the corners */
+  .data-table caption + thead th {
+    border-radius: 0;
+  }
+
+  /* Row headers (<th scope="row">) read like an emphasised cell, not a column heading */
+  .data-table tbody th {
+    font-size: inherit;
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: normal;
+    color: var(--text-primary);
+    background-color: transparent;
+    border-radius: 0;
+  }
+
+  .data-table tbody tr:hover th {
+    background-color: var(--surface-sunken);
+  }
+
+  .data-table tbody tr:last-child th {
+    border-block-end: none;
   }
 
 

@@ -81,18 +81,32 @@ const Theme = (() => {
    ============================================================================= */
 
 const Nav = (() => {
+  // Treat /index, /index.html and / as the same page, and drop ".html" so
+  // pretty URLs (/pages/gallery) match file links (gallery.html)
+  function normalizePath(path) {
+    return path
+      .replace(/\/index(\.html)?$/, '/')
+      .replace(/\.html$/, '');
+  }
+
   function highlightActive() {
-    const currentPath = window.location.pathname;
+    const currentPath = normalizePath(window.location.pathname);
     document.querySelectorAll('.site-nav__link').forEach(link => {
-      const href = link.getAttribute('href');
-      if (!href) return;
+      if (!link.getAttribute('href')) return;
 
-      // Exact match for root, prefix match for sections
+      // link.href is the fully resolved URL, so relative hrefs compare correctly.
+      // Links to a section (#faq) aren't the page itself, so they're never current.
+      const url = new URL(link.href);
       const isActive =
-        (href === '/' && (currentPath === '/' || currentPath === '/index.html')) ||
-        (href !== '/' && currentPath.startsWith(href));
+        url.hash === '' &&
+        url.origin === window.location.origin &&
+        normalizePath(url.pathname) === currentPath;
 
-      link.setAttribute('aria-current', isActive ? 'page' : 'false');
+      if (isActive) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
     });
   }
 
@@ -104,6 +118,15 @@ const Nav = (() => {
     toggle.addEventListener('click', () => {
       const isOpen = links.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Close after choosing a link (matters for same-page links like #faq,
+    // which scroll without loading a new page)
+    links.addEventListener('click', (e) => {
+      if (e.target.closest('a')) {
+        links.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
     });
 
     // Close on outside click
@@ -259,6 +282,146 @@ function delegate(selector, event, handler, root = document) {
 
 
 /* =============================================================================
+   EMAIL SIGN-UP
+   Replaces the browser's validation bubble with an inline message that screen
+   readers announce, then lets a valid form submit normally to its action URL.
+   ============================================================================= */
+
+function initSignupForms() {
+  document.querySelectorAll('[data-signup]').forEach((form) => {
+    const input = form.querySelector('[data-signup-input]');
+    const error = form.querySelector('[data-signup-error]');
+    if (!input || !error) return;
+
+    form.noValidate = true;
+
+    const clearError = () => {
+      error.textContent = '';
+      input.removeAttribute('aria-invalid');
+    };
+
+    form.addEventListener('submit', (event) => {
+      if (input.validity.valid) {
+        clearError();
+        return;
+      }
+      event.preventDefault();
+      error.textContent = input.validity.valueMissing
+        ? 'Enter your email address.'
+        : 'Enter a valid email address, like name@example.com.';
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    });
+
+    input.addEventListener('input', () => {
+      if (input.hasAttribute('aria-invalid') && input.validity.valid) clearError();
+    });
+  });
+}
+
+
+/* =============================================================================
+   GALLERY LIGHTBOX
+   Thumbnails ([data-gallery-item]) link to full-size images, so the gallery
+   works without JS. When the page has a [data-lightbox] dialog, clicks open the
+   image there instead, with previous/next buttons and arrow-key navigation.
+   The native <dialog> traps focus and closes on Esc.
+   ============================================================================= */
+
+function initGalleries() {
+  const dialog = document.querySelector('[data-lightbox]');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+
+  const image   = dialog.querySelector('[data-lightbox-image]');
+  const caption = dialog.querySelector('[data-lightbox-caption]');
+  const counter = dialog.querySelector('[data-lightbox-counter]');
+
+  let items = [];
+  let index = 0;
+  let opener = null;
+
+  const show = (i) => {
+    index = (i + items.length) % items.length;
+    const link  = items[index];
+    const thumb = link.querySelector('img');
+    image.src = link.href;
+    image.alt = thumb ? thumb.alt : '';
+    caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent.trim() ?? '';
+    counter.textContent = `${index + 1} of ${items.length}`;
+  };
+
+  delegate('[data-gallery-item]', 'click', (event, link) => {
+    const gallery = link.closest('[data-gallery]');
+    if (!gallery) return;
+    event.preventDefault();
+    items  = [...gallery.querySelectorAll('[data-gallery-item]')];
+    opener = link;
+    show(items.indexOf(link));
+    dialog.showModal();
+  });
+
+  dialog.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => show(index - 1));
+  dialog.querySelector('[data-lightbox-next]')?.addEventListener('click', () => show(index + 1));
+  dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft')  { event.preventDefault(); show(index - 1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); show(index + 1); }
+  });
+
+  // Clicking the backdrop (outside the dialog box) closes it
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    const inside = event.clientX >= r.left && event.clientX <= r.right &&
+                   event.clientY >= r.top  && event.clientY <= r.bottom;
+    if (!inside) dialog.close();
+  });
+
+  dialog.addEventListener('close', () => {
+    image.removeAttribute('src');
+    opener?.focus();
+  });
+
+  document.querySelectorAll('[data-gallery-item]').forEach((link) => {
+    link.setAttribute('aria-haspopup', 'dialog');
+  });
+}
+
+
+/* =============================================================================
+   COMPONENT CATALOG — "View markup"
+   Adds a disclosure under each [data-catalog-example] showing its HTML, read
+   from the live example so the code can never drift from the demo. Must run
+   before the other initialisers, which add runtime attributes to the markup.
+   ============================================================================= */
+
+function initCatalogMarkup() {
+  const BOOLEAN_ATTRS = / (open|required|disabled|hidden|checked|selected|data-[\w-]+)=""/g;
+
+  const dedent = (html) => {
+    const lines = html.replace(/^\s*\n|\n\s*$/g, '').split('\n');
+    const indents = lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length);
+    const min = Math.min(...indents);
+    return lines.map(l => l.slice(min)).join('\n');
+  };
+
+  document.querySelectorAll('[data-catalog-example]').forEach((example) => {
+    const details = document.createElement('details');
+    details.className = 'catalog__code';
+    const summary = document.createElement('summary');
+    summary.textContent = 'View markup';
+    const pre = document.createElement('pre');
+    const code = document.createElement('code');
+    code.textContent = dedent(example.innerHTML.replace(BOOLEAN_ATTRS, ' $1'));
+    pre.append(code);
+    details.append(summary, pre);
+    example.after(details);
+  });
+}
+
+
+/* =============================================================================
    INIT
    ============================================================================= */
 
@@ -267,10 +430,13 @@ function delegate(selector, event, handler, root = document) {
 Theme.init();
 
 document.addEventListener('DOMContentLoaded', () => {
+  initCatalogMarkup(); // first: reads markup before other inits modify it
   Nav.init();
   initThemeToggles();
   initSmoothScroll();
   initRevealAnimations();
+  initSignupForms();
+  initGalleries();
 });
 
 // Export for module usage
