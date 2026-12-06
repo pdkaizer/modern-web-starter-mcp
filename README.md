@@ -140,6 +140,7 @@ data/                     # Generated: conventions, tokens, docs
 template/                 # Generated: the starter, minus demo-site files and gallery images
 scripts/build-data.mjs    # Generates data/ and template/ from the source repos
 test/                     # End-to-end tests through a real MCP client, plus brand and gallery tests
+site/                     # The how-to site (mcp.modern-web-starter.com); not in the npm package
 ```
 
 **Rule for new tools:** return content instead of writing files, so the tool works in both the
@@ -160,10 +161,17 @@ npm test
 Or point at them elsewhere with `STARTER_DIR=… DOCS_DIR=… npm run build:data`.
 Commit the regenerated files, so installing the package never needs the source repos.
 
+### The how-to site
+
+`site/` is the site at [mcp.modern-web-starter.com](https://mcp.modern-web-starter.com), made
+with `create_project`. When a tool or setup step changes, update `site/pages/tools.html` or
+`site/pages/setup.html` in the same pull request. See [`site/README.md`](site/README.md).
+
 ### Moving to hosted later
 
 See [`src/entry/http.ts`](src/entry/http.ts): the same core served over Streamable HTTP from a
-Netlify Function at `mcp.modern-web-starter.com`, with `create_project` left out.
+Netlify Function at `mcp.modern-web-starter.com/mcp`, alongside the how-to site, with the
+local-only tools left out.
 
 ---
 

@@ -1,0 +1,4 @@
+# The how-to site at mcp.modern-web-starter.com.
+# Netlify project settings: base directory "site". Plain HTML and CSS, so no build.
+[build]
+  publish = "."

@@ -8,14 +8,15 @@
 //    '@modelcontextprotocol/sdk/server/streamableHttp.js' and
 //    sessionIdGenerator: undefined (each request stands alone; no sessions).
 //
-// 2. Run it as a Netlify Function in a new Netlify site, with data/ bundled
-//    alongside (netlify.toml: [functions] included_files = ["data/**"]).
-//    Create a fresh server and transport per request.
+// 2. Run it as a Netlify Function in the same Netlify project as the how-to
+//    site (site/ in this repo, already at mcp.modern-web-starter.com), served
+//    at /mcp. Bundle data/ alongside it
+//    (netlify.toml: [functions] included_files = ["data/**"]) and create a
+//    fresh server and transport per request. The function lives outside
+//    site/, so the project's base directory moves to the repo root, with
+//    publish = "site" and a build that compiles the server.
 //
-// 3. Point mcp.modern-web-starter.com at that site, the same way as the
-//    existing docs. subdomain.
-//
-// 4. Add basic rate limiting before announcing it: everything is public and
+// 3. Add basic rate limiting before announcing it: everything is public and
 //    read-only, so no sign-in, but a misbehaving client shouldn't be able to
 //    run up Netlify usage.
 //
