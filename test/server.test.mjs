@@ -21,6 +21,9 @@ async function connect({ fileAccess }) {
 
 const text = (result) => result.content.map((c) => c.text).join('\n');
 
+// The details create_project needs besides the folder
+const SITE = { siteName: 'Test Site', navItems: [{ label: 'About' }] };
+
 test('local server has all tools; hosted server has no file tools', async () => {
   const local = await connect({ fileAccess: true });
   const hosted = await connect({ fileAccess: false });
@@ -137,9 +140,9 @@ test('create_project copies the template without demo-site files, and never over
   const base = mkdtempSync(join(tmpdir(), 'mws-test-'));
   try {
     const dir = join(base, 'my-site');
-    const ok = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
+    const ok = await client.callTool({ name: 'create_project', arguments: { directory: dir, ...SITE } });
     assert.ok(!ok.isError, text(ok));
-    for (const f of ['index.html', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'LICENSE.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/landing.html', 'pages/components.html', 'images/placeholder.svg']) {
+    for (const f of ['index.html', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'LICENSE.md', '.gitignore', 'css/main.css', 'css/tokens.css', 'js/main.js', 'pages/about.html', 'pages/examples/landing.html', 'pages/examples/components.html', 'images/placeholder.svg']) {
       assert.ok(existsSync(join(dir, f)), `missing ${f}`);
     }
     assert.ok(!existsSync(join(dir, 'site')), 'site/ should not be copied');
@@ -148,17 +151,17 @@ test('create_project copies the template without demo-site files, and never over
     assert.doesNotMatch(readFileSync(join(dir, 'README.md'), 'utf8'), /## The demo site/);
     assert.match(readFileSync(join(dir, 'LICENSE.md'), 'utf8'), /O'Saasy License/, 'new projects carry the starter licence');
 
-    const again = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
+    const again = await client.callTool({ name: 'create_project', arguments: { directory: dir, ...SITE } });
     assert.ok(again.isError);
     assert.match(text(again), /isn't empty/);
 
-    const relative = await client.callTool({ name: 'create_project', arguments: { directory: 'my-site' } });
+    const relative = await client.callTool({ name: 'create_project', arguments: { directory: 'my-site', ...SITE } });
     assert.ok(relative.isError);
     assert.match(text(relative), /not an absolute path/);
 
     const file = join(base, 'a-file');
     writeFileSync(file, 'x');
-    const onFile = await client.callTool({ name: 'create_project', arguments: { directory: file } });
+    const onFile = await client.callTool({ name: 'create_project', arguments: { directory: file, ...SITE } });
     assert.ok(onFile.isError);
   } finally {
     rmSync(base, { recursive: true, force: true });
@@ -174,17 +177,20 @@ test('a new project is complete, generic and has no gallery demo images', async 
   const base = mkdtempSync(join(tmpdir(), 'mws-test-'));
   try {
     const dir = join(base, 'site');
-    const result = await client.callTool({ name: 'create_project', arguments: { directory: dir } });
+    const result = await client.callTool({ name: 'create_project', arguments: { directory: dir, ...SITE } });
     assert.ok(!result.isError, text(result));
     const files = filesIn(dir);
 
     // The gallery illustrations are demo content: new projects get the placeholder instead.
     assert.ok(!files.some((f) => f.startsWith(join('images', 'gallery'))), 'images/gallery/ should not be copied');
-    assert.ok(!files.includes(join('pages', 'gallery.html')), 'pages/gallery.html should not be copied');
+    assert.ok(!files.some((f) => f.endsWith('gallery.html')), 'no gallery page should be copied');
 
     // Nothing points to the starter's author, apart from the licence holder.
     for (const f of files.filter((f) => /\.(html|css|js|md|svg)$/.test(f) && f !== 'LICENSE.md')) {
-      assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /Peter Kaizer|pdkaizer|Design Bytes/i, `${f} names the starter's author`);
+      const contents = readFileSync(join(dir, f), 'utf8');
+      assert.doesNotMatch(contents, /Peter Kaizer|pdkaizer|Design Bytes/i, `${f} names the starter's author`);
+      assert.doesNotMatch(contents, /plausible/i, `${f} reports visitors to the starter's analytics`);
+      if (f.endsWith('.html')) assert.ok(contents.includes('<!-- Analytics: paste your analytics script here, on every page. -->'), `${f} is missing the analytics placeholder`);
     }
     assert.match(readFileSync(join(dir, 'LICENSE.md'), 'utf8'), /Copyright © \d{4}, Design Bytes Media\./);
 
@@ -206,6 +212,96 @@ test('a new project is complete, generic and has no gallery demo images', async 
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+const read = (dir, f) => readFileSync(join(dir, f), 'utf8');
+const navLabels = (html) => [...html.match(/<ul class="site-nav__links"[^>]*>([\s\S]*?)<\/ul>/)[1].matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]);
+const navHrefs = (html) => [...html.match(/<ul class="site-nav__links"[^>]*>([\s\S]*?)<\/ul>/)[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+
+test('create_project builds the reader\'s site: their name, their nav, a page per item', async () => {
+  const client = await connect({ fileAccess: true });
+  const base = mkdtempSync(join(tmpdir(), 'mws-test-'));
+  try {
+    const dir = join(base, 'acme');
+    const result = await client.callTool({ name: 'create_project', arguments: {
+      directory: dir, siteName: 'Acme & Co', tagline: 'Design for <small> teams.',
+      navItems: [{ label: 'Home' }, { label: 'About us' }, { label: 'Services', layout: 'landing' }, { label: 'Journal', layout: 'article' }, { label: 'Café' }],
+    } });
+    assert.ok(!result.isError, text(result));
+    assert.match(text(result), /pages\/about-us\.html — About us/);
+    assert.match(text(result), /pages\/services\.html — Services \(copy of the landing layout/);
+
+    // Home is added once (the "Home" item is dropped), then the items in order.
+    for (const page of ['index.html', 'pages/about-us.html', 'pages/services.html', 'pages/journal.html', 'pages/cafe.html']) {
+      const html = read(dir, page);
+      assert.deepEqual(navLabels(html), ['Home', 'About us', 'Services', 'Journal', 'Café'], page);
+      assert.deepEqual(navHrefs(html), page === 'index.html'
+        ? ['index.html', 'pages/about-us.html', 'pages/services.html', 'pages/journal.html', 'pages/cafe.html']
+        : ['../index.html', 'about-us.html', 'services.html', 'journal.html', 'cafe.html'], page);
+      // The name is escaped, and in the logo, title and footer.
+      assert.match(html, /class="site-nav__logo">Acme &amp; Co<\/a>/, page);
+      assert.match(html, /<title>[^<]*Acme &amp; Co<\/title>/, page);
+      assert.match(html, new RegExp(`&copy; ${new Date().getFullYear()} Acme &amp; Co\\.`), page);
+      assert.doesNotMatch(html, /modern-web-OG-image/, `${page} should not use the starter's share image`);
+      assert.doesNotMatch(html, /Modern Web Starter/, `${page} should not mention the starter`);
+    }
+    assert.match(read(dir, 'index.html'), /<p class="hero__subtitle">Design for &lt;small&gt; teams\.<\/p>/);
+    assert.match(read(dir, 'pages/about-us.html'), /<h1 class="page-header__title">About us<\/h1>/);
+    assert.match(read(dir, 'pages/journal.html'), /import '\.\.\/js\/main\.js'/, 'the article layout keeps its script');
+    assert.match(read(dir, 'pages/services.html'), /class="accordion"/, 'the landing layout keeps its demo content');
+
+    // The demos moved to pages/examples/, with a way back to the reader's site.
+    for (const f of ['index.html', 'landing.html', 'article.html', 'sidebar.html', 'full-width.html', 'components.html']) {
+      assert.ok(existsSync(join(dir, 'pages', 'examples', f)), `missing pages/examples/${f}`);
+    }
+    for (const f of ['landing.html', 'article.html', 'sidebar.html', 'components.html']) assert.ok(!existsSync(join(dir, 'pages', f)), `pages/${f} should have moved`);
+    const example = read(dir, 'pages/examples/landing.html');
+    assert.deepEqual(navLabels(example).slice(0, 3), ['← Acme &amp; Co', 'Showcase', 'Landing']);
+    assert.match(example, /href="\.\.\/\.\.\/css\/main\.css"/);
+
+    // The project's docs explain the layout to the reader and their assistant.
+    for (const doc of ['README.md', 'CLAUDE.md', 'AGENTS.md']) {
+      assert.match(read(dir, doc), /## This project: Acme & Co[\s\S]*pages\/examples\//, doc);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('create_project refuses unusable site details and writes nothing', async () => {
+  const client = await connect({ fileAccess: true });
+  const base = mkdtempSync(join(tmpdir(), 'mws-test-'));
+  try {
+    const dir = join(base, 'site');
+    const attempt = async (navItems, siteName = 'Site') => client.callTool({ name: 'create_project', arguments: { directory: dir, siteName, navItems } });
+    const cases = [
+      [[{ label: 'About' }, { label: 'about' }], /would both be pages\/about\.html/],
+      [[{ label: 'Examples' }], /reserved/],
+      [[{ label: '★★★' }], /no letters or numbers/],
+      [[{ label: 'Home' }], /at least one navigation item besides Home/],
+    ];
+    for (const [navItems, message] of cases) {
+      const result = await attempt(navItems);
+      assert.ok(result.isError, `expected an error for ${JSON.stringify(navItems)}`);
+      assert.match(text(result), message);
+      assert.ok(!existsSync(dir), 'nothing should be written when the details are refused');
+    }
+    // Schema limits: no items, too many items, an unknown layout, an empty name
+    for (const args of [{ navItems: [] }, { navItems: Array.from({ length: 9 }, (_, i) => ({ label: `Page ${i}` })) }, { navItems: [{ label: 'A', layout: 'gallery' }] }, { navItems: [{ label: 'A' }], siteName: '  ' }]) {
+      const result = await client.callTool({ name: 'create_project', arguments: { directory: dir, siteName: 'Site', ...args } });
+      assert.ok(result.isError, JSON.stringify(args));
+      assert.ok(!existsSync(dir));
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('create_project tells the assistant to ask for the site details', async () => {
+  const client = await connect({ fileAccess: true });
+  const tool = (await client.listTools()).tools.find((t) => t.name === 'create_project');
+  assert.match(tool.description, /ask the user for the site's name and its main navigation items/);
+  assert.deepEqual(tool.inputSchema.required.sort(), ['directory', 'navItems', 'siteName']);
 });
 
 test('add-component prompt includes the conventions', async () => {

@@ -1,17 +1,22 @@
-// create_project: copies the starter template into a new folder.
+// create_project: copies the starter template into a new folder and turns it
+// into the reader's site (see site-setup.ts).
 // LOCAL ONLY: it writes to the reader's disk, so the hosted server never
 // registers it (see createServer's fileAccess option).
 
-import { cpSync, existsSync, readdirSync, renameSync, statSync } from 'node:fs';
-import { isAbsolute, join, relative } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative } from 'node:path';
 import { TEMPLATE_DIR } from './data.js';
+import { buildSite, planPages, projectNotes, type SiteOptions, type SitePage } from './site-setup.js';
 
 export interface CreateProjectResult {
   directory: string;
   files: string[];
+  pages: SitePage[];
 }
 
-export function createProject(directory: string): CreateProjectResult {
+export function createProject(directory: string, site: SiteOptions): CreateProjectResult {
+  // Check the site details first, so a bad label never leaves a half-made project.
+  planPages(site);
   if (!isAbsolute(directory)) {
     throw new Error(`"${directory}" is not an absolute path. Give the full path of the new project folder.`);
   }
@@ -25,7 +30,30 @@ export function createProject(directory: string): CreateProjectResult {
   // Stored without the dot because npm drops .gitignore files from packages.
   const gitignore = join(directory, 'gitignore');
   if (existsSync(gitignore)) renameSync(gitignore, join(directory, '.gitignore'));
-  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort() };
+
+  // Turn the starter into the reader's site: their pages, with the demos in pages/examples/.
+  const html = new Map<string, string>();
+  for (const f of ['index.html', ...readdirSync(join(directory, 'pages')).filter((f) => f.endsWith('.html')).map((f) => `pages/${f}`)]) {
+    html.set(f, readFileSync(join(directory, f), 'utf8'));
+  }
+  const built = buildSite(html, site);
+  for (const from of built.moved.keys()) rmSync(join(directory, from));
+  for (const [path, contents] of built.write) {
+    mkdirSync(dirname(join(directory, path)), { recursive: true });
+    writeFileSync(join(directory, path), contents);
+  }
+
+  // Tell the reader (and their assistant) how the project is laid out.
+  const notes = projectNotes(site.siteName, built.pages);
+  for (const doc of ['README.md', 'CLAUDE.md', 'AGENTS.md']) {
+    const path = join(directory, doc);
+    if (!existsSync(path)) continue;
+    const text = readFileSync(path, 'utf8');
+    const heading = text.match(/^# .*\n/m);
+    writeFileSync(path, heading ? text.replace(heading[0], `${heading[0]}\n${notes}\n`) : `${notes}\n${text}`);
+  }
+
+  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort(), pages: built.pages };
 }
 
 /**

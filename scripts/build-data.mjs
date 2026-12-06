@@ -182,6 +182,7 @@ const demoSection = /\n## The demo site[\s\S]*?\n---\n/;
 if (demoSection.test(readme)) writeFileSync(readmePath, readme.replace(demoSection, '\n'));
 
 withoutGalleryImages(tmp);
+checkAnalytics(tmp);
 
 cpSync(tmp, TEMPLATE, { recursive: true });
 rmSync(tmp, { recursive: true, force: true });
@@ -258,5 +259,29 @@ function withoutGalleryImages(dir) {
   }
 }
 
+// ── Analytics ─────────────────────────────────────────────────────────────────
+// The starter adds modern-web-starter.com's analytics on the official site only
+// (site/build.mjs), and each page has a placeholder comment where a reader can
+// paste their own script. A new project must never report its visitors to
+// someone else's analytics, so the build fails if a page loads an analytics
+// script, or is missing the placeholder comment.
+function checkAnalytics(dir) {
+  const pages = ['index.html', ...readdirSync(join(dir, 'pages')).filter((f) => f.endsWith('.html')).map((f) => `pages/${f}`)];
+  const PLACEHOLDER = '<!-- Analytics: paste your analytics script here, on every page. -->';
+  const TRACKERS = /plausible|googletagmanager|google-analytics|gtag\(|usefathom|umami|matomo|cloudflareinsights|clarity\.ms|hotjar/i;
+  for (const f of pages) {
+    const html = readFileSync(join(dir, f), 'utf8');
+    const tracker = html.match(TRACKERS);
+    if (tracker) {
+      console.error(`Analytics: ${f} contains "${tracker[0]}". New projects must not carry the starter's analytics.`);
+      process.exit(1);
+    }
+    if (!html.includes(PLACEHOLDER)) {
+      console.error(`Analytics: ${f} is missing the placeholder comment ${PLACEHOLDER}`);
+      process.exit(1);
+    }
+  }
+}
+
 console.log(`Built data from web-starter@${starterCommit} and web-starter-docs@${docsCommit}:`);
-console.log(`  ${tokenList.length} tokens, ${docsIndex.length} docs pages, template from git HEAD (minus ${DEMO_SITE_ONLY.join(', ')} and the gallery images)`);
+console.log(`  ${tokenList.length} tokens, ${docsIndex.length} docs pages, template from git HEAD (minus ${DEMO_SITE_ONLY.join(', ')} and the gallery images; no analytics)`);
