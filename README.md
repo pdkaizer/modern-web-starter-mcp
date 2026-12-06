@@ -22,6 +22,8 @@ Works with Claude Code, Claude Desktop, Cursor, VS Code and any other MCP client
 | `check_css` | Check CSS for rule violations: styles outside a layer, wrong layer, `!important`, hard-coded colours, colour primitives in components, `--accent-default` used for text, removed focus outlines, specificity hacks, dark-mode overrides that miss OS dark mode. |
 | `create_project` | Start a new site in an empty folder. Your assistant asks for the site's name and main nav items, and you get a home page plus a page for each item (basic, or a copy of the article, landing or sidebar layout) with the name, nav and footer filled in. The starter's showcase, demo layouts and component catalog go in `pages/examples/` for reference. Optionally applies a brand colour and fonts (see `brand_tokens`). Never overwrites. *(Local only.)* |
 | `brand_tokens` | Turn a brand colour and heading or body fonts into token edits for an existing project. Accent shades are picked by measuring contrast, so text, links and buttons meet WCAG AA in light and dark mode; if the brand colour is too light or dark for text, it's kept for decorative accents and the report says why. |
+| `add_gallery` | Build a gallery page from your own images: copies them into `images/gallery/`, reads each one's size (phone photos taken sideways included), and links the page from your nav and footer. Your assistant drafts alt text for you to approve; images without it are refused. Never overwrites. *(Local only.)* |
+| `gallery_markup` | The gallery and lightbox HTML for images already in your site, with the same alt-text checks. |
 
 **Resources:** `modern-web-starter://conventions`, `modern-web-starter://tokens` and
 `modern-web-starter://docs/{page}`.

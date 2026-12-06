@@ -14,6 +14,8 @@ import { checkCss, formatFindings } from './check-css.js';
 import { describeToken, searchTokens } from './tokens.js';
 import { createProject, describeTemplate } from './create-project.js';
 import { LAYOUTS } from './site-setup.js';
+import { galleryMarkup, LIGHTBOX } from './gallery.js';
+import { addGallery, isLargeImage } from './add-gallery.js';
 import { brandTokens, FONT_CATEGORIES, formatBrandInstructions, planFonts, formatRatio } from './brand.js';
 
 // A font the reader wants for headings or body text (create_project and brand_tokens)
@@ -119,6 +121,38 @@ export function createServer(options: ServerOptions): McpServer {
     }
   });
 
+  server.registerTool('gallery_markup', {
+    title: 'Gallery and lightbox markup',
+    description: [
+      'Return the Modern Web Starter gallery grid and lightbox HTML for images the user already has in their site, without changing files.',
+      'Every image needs alt text describing what it shows: draft it from the image and ask the user to approve it. Mark an image decorative only if it adds nothing for someone who can\'t see it.',
+      'Give each image\'s real width and height so the page doesn\'t jump while loading. To copy images into a project and build a whole gallery page, use add_gallery.',
+    ].join(' '),
+    inputSchema: {
+      images: z.array(z.object({
+        src: z.string().trim().min(1).describe('Image URL relative to the page, e.g. ../images/gallery/beach.jpg'),
+        width: z.number().int().positive().describe('Image width in pixels'),
+        height: z.number().int().positive().describe('Image height in pixels'),
+        alt: z.string().trim().max(250).optional().describe('What the image shows, approved by the user. Required unless decorative.'),
+        caption: z.string().trim().max(200).optional().describe('Visible caption under the thumbnail and in the lightbox'),
+        decorative: z.boolean().optional().describe('true only if the image adds nothing for someone who can\'t see it (alt="")'),
+      })).min(1).max(100),
+      square: z.boolean().optional().describe('Square thumbnails (gallery--square) instead of each image\'s own shape'),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async ({ images, square }) => {
+    try {
+      const text = [
+        'Put the gallery where it should appear inside <main>:', '', '```html', galleryMarkup(images, { square }), '```', '',
+        'Put the lightbox once per page, right after </main> (skip it if the page already has one):', '', '```html', LIGHTBOX, '```', '',
+        'js/main.js opens the lightbox and adds keyboard navigation; nothing else is needed.',
+      ].join('\n');
+      return { content: [{ type: 'text', text }] };
+    } catch (error) {
+      return { isError: true, content: [{ type: 'text', text: (error as Error).message }] };
+    }
+  });
+
   server.registerTool('check_css', {
     title: 'Check CSS against the starter rules',
     description: 'Check CSS for Modern Web Starter rule violations: styles outside a layer, unknown or mismatched layers, !important, hard-coded colours, colour primitives in components, --accent-default used for text, removed focus outlines, specificity hacks and incomplete dark-mode overrides. Pass the CSS text; give the filename (e.g. components.css) to also check it uses the right layer.',
@@ -139,6 +173,7 @@ export function createServer(options: ServerOptions): McpServer {
         'Create a new site from the Modern Web Starter in a new, empty folder on this computer.',
         'Before calling this, ask the user for the site\'s name and its main navigation items (for example About, Services, Contact), and offer to add a one-line tagline. Use their words; don\'t make these up. Home is always included.',
         'Also ask whether they have a brand colour and heading or body fonts; skip any they don\'t have. A brand colour becomes accent tokens that meet WCAG AA in light and dark mode (see brand_tokens).',
+        'If they want a gallery of their own images, call add_gallery afterwards.',
         'Each nav item becomes a page: "basic" (a heading and a text section, the default) or a copy of a demo layout to edit: "article" (long-form text with a table of contents), "landing" (marketing sections) or "sidebar" (a listing with a filter sidebar).',
         `It copies ${describeTemplate()}, then makes index.html the home page, adds pages/<name>.html for each nav item with the site name, nav and footer filled in, and moves the starter's showcase, demo layouts and component catalog to pages/examples/ for reference.`,
         'Refuses to write into a folder that already has files in it.',
@@ -178,6 +213,49 @@ export function createServer(options: ServerOptions): McpServer {
           'Next steps:',
           `  cd "${result.directory}" && npx serve .`,
           '  Replace the placeholder text on each page. CLAUDE.md documents every convention.',
+        ].join('\n');
+        return { content: [{ type: 'text', text }] };
+      } catch (error) {
+        return { isError: true, content: [{ type: 'text', text: (error as Error).message }] };
+      }
+    });
+  }
+
+  if (options.fileAccess) {
+    server.registerTool('add_gallery', {
+      title: 'Add a gallery page of the user\'s own images',
+      description: [
+        'Copy the user\'s images into a Modern Web Starter project\'s images/gallery/ and build a gallery page with the lightbox, linked from the nav and footer of the user\'s pages.',
+        'Before calling this, look at each image and draft alt text that says what it shows, plus an optional caption, then ask the user to approve or edit them. Never call it with alt text the user hasn\'t seen. Mark an image decorative only if it adds nothing for someone who can\'t see it.',
+        'Reads each image\'s width and height (JPEG, PNG, GIF, WebP, AVIF, SVG; phone photos taken sideways included). Never overwrites: existing file names get a number added, and an existing page is refused.',
+      ].join(' '),
+      inputSchema: {
+        projectDirectory: z.string().min(1).describe('Absolute path of the project folder (the one with index.html).'),
+        images: z.array(z.object({
+          source: z.string().min(1).describe('Absolute path of the image file on this computer'),
+          alt: z.string().trim().max(250).optional().describe('What the image shows, approved by the user. Required unless decorative.'),
+          caption: z.string().trim().max(200).optional().describe('Visible caption under the thumbnail and in the lightbox'),
+          decorative: z.boolean().optional().describe('true only if the image adds nothing for someone who can\'t see it (alt="")'),
+        })).min(1).max(100).describe('The images, in the order they should appear.'),
+        title: z.string().trim().max(60).optional().describe('Page title and file name. Default "Gallery" (pages/gallery.html).'),
+        navLabel: z.string().trim().max(40).optional().describe('Nav link text. Default: the title.'),
+        intro: z.string().trim().max(300).optional().describe('Optional sentence under the title.'),
+        square: z.boolean().optional().describe('Square thumbnails instead of each image\'s own shape.'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    }, async ({ projectDirectory, images, title, navLabel, intro, square }) => {
+      try {
+        const result = addGallery(projectDirectory, { images, title, navLabel, intro, square });
+        const large = result.images.filter((i) => isLargeImage(i.bytes));
+        const text = [
+          `Created ${result.page} with ${result.images.length} image${result.images.length === 1 ? '' : 's'}:`,
+          ...result.images.map((i) => `  ${i.file} (${i.width}×${i.height}, ${Math.round(i.bytes / 1024)} KB)`),
+          '',
+          `Linked from the nav and footer of: ${result.linkedFrom.join(', ')}.`,
+          ...(result.notLinkedFrom.length ? [`No main nav found in: ${result.notLinkedFrom.join(', ')}. Add a link there by hand if those pages should have one.`] : []),
+          ...(large.length ? ['', `${large.length} image${large.length === 1 ? ' is' : 's are'} over 1 MB. Resizing to about 2000px wide and saving as WebP or JPEG would make the page much faster.`] : []),
+          '',
+          'pages/examples/ links are unchanged. Open the page and check each image and caption.',
         ].join('\n');
         return { content: [{ type: 'text', text }] };
       } catch (error) {
