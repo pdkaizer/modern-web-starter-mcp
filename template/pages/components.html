@@ -13,6 +13,11 @@
   <meta property="og:description" content="Every component in the Modern Web Starter, with live examples, class names and markup.">
   <meta property="og:image" content="https://modern-web-starter.com/images/modern-web-OG-image.png">
 
+  <!-- Icons: replace favicon.ico, favicon.svg and apple-touch-icon.png with your own -->
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -29,7 +34,8 @@
   <!-- Analytics: paste your analytics script here, on every page. -->
 
 
-  <link rel="stylesheet" href="../css/main.css"></head>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
@@ -123,6 +129,7 @@
             </ul>
             <p class="toc__title"><a href="#navigation" class="toc__link">Navigation</a></p>
             <ul class="toc__list" role="list">
+              <li><a href="#site-logo" class="toc__link">Site logo</a></li>
               <li><a href="#table-of-contents" class="toc__link">Table of contents</a></li>
               <li><a href="#filters" class="toc__link">Filter list</a></li>
             </ul>
@@ -800,6 +807,49 @@
 
           <section class="catalog__section" id="navigation" aria-labelledby="navigation-title">
             <h2 class="catalog__section-title" id="navigation-title">Navigation</h2>
+
+            <div class="catalog__entry" id="site-logo">
+              <h3 class="catalog__entry-title">Site logo</h3>
+              <p class="catalog__entry-description">The site name in the nav, optionally with a logo mark. With <code>--with-mark</code> the name stays visible, so the mark is hidden from screen readers. With <code>--mark-only</code> the name stays in the link as <code>.sr-only</code> text. An inline SVG using <code>currentColor</code> follows the theme by itself; for an image logo with a light and a dark version, give the two <code>&lt;img&gt;</code> elements <code>.site-nav__mark--light</code> and <code>.site-nav__mark--dark</code>.</p>
+              <div class="catalog__meta">
+                <ul class="catalog__classes" role="list" aria-label="Classes">
+                  <li><code>.site-nav__logo</code></li>
+                  <li><code>.site-nav__logo--with-mark</code></li>
+                  <li><code>.site-nav__logo--mark-only</code></li>
+                  <li><code>.site-nav__mark</code></li>
+                  <li><code>.site-nav__mark--light</code></li>
+                  <li><code>.site-nav__mark--dark</code></li>
+                </ul>
+                <p>Used on: every page (name only)</p>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <a href="#" class="site-nav__logo site-nav__logo--with-mark">
+                  <svg class="site-nav__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 21 7.5 12 12 3 7.5Z" fill="currentColor"/>
+                    <path d="M3 12 12 16.5 21 12"/>
+                    <path d="M3 16.5 12 21 21 16.5"/>
+                  </svg>
+                  Northlight Studio
+                </a>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <a href="#" class="site-nav__logo site-nav__logo--mark-only">
+                  <svg class="site-nav__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 21 7.5 12 12 3 7.5Z" fill="currentColor"/>
+                    <path d="M3 12 12 16.5 21 12"/>
+                    <path d="M3 16.5 12 21 21 16.5"/>
+                  </svg>
+                  <span class="sr-only">Northlight Studio</span>
+                </a>
+              </div>
+              <div class="catalog__example" data-catalog-example>
+                <a href="#" class="site-nav__logo site-nav__logo--with-mark">
+                  <img class="site-nav__mark site-nav__mark--light" src="../favicon.svg" alt="" width="32" height="32">
+                  <img class="site-nav__mark site-nav__mark--dark" src="../favicon.svg" alt="" width="32" height="32">
+                  Northlight Studio
+                </a>
+              </div>
+            </div>
 
             <div class="catalog__entry" id="table-of-contents">
               <h3 class="catalog__entry-title">Table of contents</h3>

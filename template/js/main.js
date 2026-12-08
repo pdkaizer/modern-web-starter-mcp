@@ -147,9 +147,42 @@ const Nav = (() => {
     });
   }
 
+  // Below 768px the CSS always shows the menu. Above it, collapse into the
+  // menu whenever the links don't fit on one row, however many there are.
+  function initCollapse() {
+    const nav = document.querySelector('.site-nav');
+    const inner = nav?.querySelector('.site-nav__inner');
+    const links = nav?.querySelector('.site-nav__links');
+    const toggle = nav?.querySelector('.nav-toggle');
+    if (!inner || !links || !toggle) return;
+
+    const narrow = window.matchMedia('(max-width: 768px)');
+
+    function update() {
+      // Lay the links out in a row to measure them; no paint happens in between
+      nav.classList.remove('site-nav--collapsed');
+      const overflows = !narrow.matches && (
+        links.scrollWidth > links.clientWidth ||
+        inner.scrollWidth > inner.clientWidth
+      );
+      nav.classList.toggle('site-nav--collapsed', overflows);
+
+      // Links back in a row: close the menu so it isn't open next time it collapses
+      if (!overflows && !narrow.matches) {
+        links.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    new ResizeObserver(update).observe(nav);
+    // Web fonts change the links' widths once they load
+    document.fonts?.ready.then(update);
+  }
+
   function init() {
     highlightActive();
     initMobileToggle();
+    initCollapse();
   }
 
   return { init };

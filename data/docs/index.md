@@ -1,4 +1,4 @@
-<!-- Source: https://docs.modern-web-starter.com/ (web-starter-docs@5c8cbc7) -->
+<!-- Source: https://docs.modern-web-starter.com/ (web-starter-docs@b3e511c) -->
 
 v1.0 — Modern Web Starter
 
@@ -54,8 +54,8 @@ Terminal
 
 ```
 # Clone the repo
-git clone https://github.com/your-handle/web-starter.git
-cd web-starter
+git clone https://github.com/pdkaizer/modern-web-starter.git
+cd modern-web-starter
 
 # Open directly — no install needed
 open index.html
@@ -72,6 +72,18 @@ Terminal
 npm install -D vite postcss postcss-import postcss-nesting
 npx vite build
 ```
+
+### With an AI assistant
+
+The Modern Web Starter MCP lets your assistant set up a new project for you, with your site's name, pages, brand colour and fonts, and teaches it the conventions on this site. In Claude Code:
+
+Terminal
+
+```
+claude mcp add modern-web-starter -- npx -y modern-web-starter-mcp
+```
+
+Then ask: “Create a new Modern Web Starter project in ~/Sites/my-site.” For Claude Desktop, Cursor, VS Code and other assistants, see the MCP setup guide.
 
 ## File structure
 
