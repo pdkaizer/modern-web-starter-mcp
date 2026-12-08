@@ -24,6 +24,8 @@ No frameworks. No build step required to get going. Strong architectural opinion
 ```
 /
 ├── index.html                  # Home / component showcase
+├── favicon.ico, favicon.svg    # Placeholder icons: replace with your own
+├── apple-touch-icon.png
 ├── pages/
 │   ├── landing.html            # Marketing landing page layout
 │   ├── article.html            # Long-form prose layout with TOC
@@ -191,8 +193,28 @@ Every page includes a full set of Open Graph meta tags immediately after `<meta 
 - `og:url` — set to the canonical URL for each page
 - `og:image` — point to your OG image in the `images/` directory (recommended size: 1200×630px)
 
-The `images/` directory is the intended home for the OG image, favicons, and any other
-static assets referenced in HTML.
+The `images/` directory is the intended home for the OG image and any other static assets
+referenced in HTML. The icons are the exception: they live at the root (see below).
+
+### Icons and logo
+
+The starter ships a placeholder icon set at the root, linked from every page's `<head>`:
+
+```html
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+```
+
+Replace the three files with your own, keeping the names: `favicon.svg` for modern browsers,
+`favicon.ico` (16, 32 and 48px) for the rest and for the `/favicon.ico` request browsers make
+anyway, and a 180×180 `apple-touch-icon.png` with square corners, which iOS rounds itself.
+
+The nav's site name can carry a logo mark: `.site-nav__logo--with-mark` puts it beside the
+name, `.site-nav__logo--mark-only` shows it alone with the name kept as screen-reader text.
+An inline SVG using `currentColor` follows the theme; for an image logo, use a light and a
+dark version with `.site-nav__mark--light` and `.site-nav__mark--dark`. The component
+catalog (`pages/components.html#site-logo`) has the markup.
 
 ---
 
