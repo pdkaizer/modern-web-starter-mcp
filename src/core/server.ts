@@ -173,6 +173,7 @@ export function createServer(options: ServerOptions): McpServer {
         'Create a new site from the Modern Web Starter in a new, empty folder on this computer.',
         'Before calling this, ask the user for the site\'s name and its main navigation items (for example About, Services, Contact), and offer to add a one-line tagline. Use their words; don\'t make these up. Home is always included.',
         'Also ask whether they have a brand colour and heading or body fonts; skip any they don\'t have. A brand colour becomes accent tokens that meet WCAG AA in light and dark mode (see brand_tokens).',
+        'Ask too whether they have a logo file (and a version for dark mode, and whether the logo already shows the site name) and a square icon for the browser tab. The logo goes in the nav on every page. The icon becomes favicon.ico, favicon.svg and apple-touch-icon.png; without one, a square logo is used, or else a placeholder of the site\'s initials in the brand colour.',
         'If they want a gallery of their own images, call add_gallery afterwards.',
         'Each nav item becomes a page: "basic" (a heading and a text section, the default) or a copy of a demo layout to edit: "article" (long-form text with a table of contents), "landing" (marketing sections) or "sidebar" (a listing with a filter sidebar).',
         `It copies ${describeTemplate()}, then makes index.html the home page, adds pages/<name>.html for each nav item with the site name, nav and footer filled in, and moves the starter's showcase, demo layouts and component catalog to pages/examples/ for reference.`,
@@ -189,16 +190,35 @@ export function createServer(options: ServerOptions): McpServer {
         brandColor: brandColorSchema,
         headingFont: fontSchema('heading'),
         bodyFont: fontSchema('body'),
+        logo: z.object({
+          source: z.string().min(1).describe('Absolute path of the logo file on this computer: SVG, PNG, JPEG, GIF, WebP or AVIF.'),
+          darkSource: z.string().min(1).optional().describe('Optional absolute path of a version for dark mode, such as a light-coloured logo. Without one, the logo shows as it is in both themes.'),
+          includesName: z.boolean().optional().describe('true if the logo already shows the site name (a wordmark): the nav shows the logo alone, with the name as screen-reader text. Default false: the logo sits beside the name.'),
+        }).optional().describe('The user\'s logo, if they have one.'),
+        favicon: z.string().min(1).optional().describe('Absolute path of a square icon file (SVG, PNG, JPEG or GIF) for the browser tab and home screen, if the user has one.'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    }, async ({ directory, siteName, tagline, navItems, brandColor, headingFont, bodyFont }) => {
+    }, async ({ directory, siteName, tagline, navItems, brandColor, headingFont, bodyFont, logo, favicon }) => {
       try {
-        const result = createProject(directory, { siteName, tagline, navItems }, { brandColor, fonts: { heading: headingFont, body: bodyFont } });
+        const result = createProject(directory, { siteName, tagline, navItems }, { brandColor, fonts: { heading: headingFont, body: bodyFont }, logo, favicon });
         const brandLines = result.brand
           ? ['', `Brand colour ${result.brand.scale.brand} (css/tokens.css):`, ...result.brand.notes.map((n) => `  ${n}`),
             `  Lowest contrast of any accent text or button: ${formatRatio(Math.min(...[...result.brand.light.checks, ...result.brand.dark.checks].map((c) => c.ratio)))} (AA needs 4.5:1).`]
           : [];
         const fontLines = result.fonts ? ['', 'Fonts:', ...result.fonts.notes.map((n) => `  ${n}`)] : [];
+        const logoLines = result.logo ? ['', 'Logo:',
+          `  ${result.logo.light.src}${result.logo.dark ? ` (light mode) and ${result.logo.dark.src} (dark mode)` : ''} in the nav on every page, ${result.logo.includesName ? 'on its own, with the site name as screen-reader text' : 'beside the site name'}.`,
+          ...(result.logo.dark ? [] : ['  It shows as it is in dark mode too. If it\'s hard to see on a dark background, add a dark-mode version (see the Site logo entry in pages/examples/components.html).']),
+        ] : [];
+        const { icons } = result;
+        const iconFiles = icons.noSvg ? 'favicon.ico and apple-touch-icon.png' : 'favicon.ico, favicon.svg and apple-touch-icon.png';
+        const iconLines = ['', `Icons (${iconFiles}):`,
+          icons.from === 'favicon' ? '  Made from the icon file.'
+            : icons.from === 'logo' ? '  Made from the logo.'
+            : icons.from === 'monogram' ? `  A placeholder: "${icons.monogram!.letters}" on ${icons.monogram!.color}. Tell the user to replace the three files with their own icon when they have one.`
+            : `  Couldn't make the icons (${icons.error}), so the starter's placeholder icons are still in place. Tell the user to replace them.`,
+          ...(icons.noSvg ? ['  The icon file is not an SVG, so there is no favicon.svg; browsers use favicon.ico.'] : []),
+        ];
         const text = [
           `Created ${siteName} in ${result.directory} (${result.files.length} files).`,
           '',
@@ -209,6 +229,8 @@ export function createServer(options: ServerOptions): McpServer {
           'pages/examples/ has the starter\'s showcase, demo layouts and component catalog for reference. Delete it when no longer needed.',
           ...brandLines,
           ...fontLines,
+          ...logoLines,
+          ...iconLines,
           '',
           'Next steps:',
           `  cd "${result.directory}" && npx serve .`,
