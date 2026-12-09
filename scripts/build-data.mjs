@@ -116,7 +116,7 @@ if (tokenList.length < 50) {
 writeFileSync(join(DATA, 'tokens.json'), JSON.stringify({ source: `web-starter@${starterCommit}`, tokens: tokenList }, null, 2) + '\n');
 
 // ── Docs ──────────────────────────────────────────────────────────────────────
-const DOC_PAGES = ['index', 'layers', 'tokens', 'dark-mode', 'container-queries'];
+const DOC_PAGES = ['index', 'layers', 'tokens', 'dark-mode', 'container-queries', 'logo-and-icons'];
 
 const decode = (s) => s
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")

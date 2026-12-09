@@ -15,7 +15,7 @@ How-to guide: [mcp.modern-web-starter.com](https://mcp.modern-web-starter.com).
 
 | Tool | What it does |
 |------|--------------|
-| `read_docs` | Read the conventions (the starter's CLAUDE.md) or a docs page: layers, tokens, dark mode, container queries. |
+| `read_docs` | Read the conventions (the starter's CLAUDE.md) or a docs page: layers, tokens, dark mode, container queries, logo and icons. |
 | `find_token` | Find the right token by purpose ("subtle border", "page background"), name ("space-4") or colour ("#9a3412"). Semantic tokens come first. |
 | `check_css` | Check CSS for rule violations: styles outside a layer, wrong layer, `!important`, hard-coded colours, colour primitives in components, `--accent-default` used for text, removed focus outlines, specificity hacks, dark-mode overrides that miss OS dark mode. |
 | `create_project` | Start a new site in an empty folder. Your assistant asks for the site's name and main nav items, and you get a home page plus a page for each item (basic, or a copy of the article, landing or sidebar layout) with the name, nav and footer filled in. The starter's showcase, demo layouts and component catalog go in `pages/examples/` for reference. Optionally applies a brand colour and fonts (see `brand_tokens`), puts your logo in the nav, and makes the favicon set from your icon or logo, or from your initials in the brand colour. Never overwrites. *(Local only.)* |
