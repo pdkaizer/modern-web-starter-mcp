@@ -1393,6 +1393,15 @@
     overflow: hidden;
   }
 
+  /* An image or video fills the panel and is cropped to its 4:3 shape. */
+  .feature-row__media > :is(img, video, picture),
+  .feature-row__media > picture > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
   @media (max-width: 768px) {
     .feature-row {
       grid-template-columns: 1fr;
@@ -1721,10 +1730,13 @@
     margin-block-end: var(--space-6);
   }
 
+  /* The author is a <figcaption>: undo the italic, centred caption style from base.css. */
   .testimonial__author {
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    font-style: normal;
+    text-align: start;
   }
 
   .testimonial__avatar {

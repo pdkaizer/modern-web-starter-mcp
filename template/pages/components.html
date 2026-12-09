@@ -368,7 +368,7 @@
 
             <div class="catalog__entry" id="feature-row">
               <h3 class="catalog__entry-title">Feature row</h3>
-              <p class="catalog__entry-description">Text beside a media panel, for walking through features. Alternate rows with <code>--reverse</code>.</p>
+              <p class="catalog__entry-description">Text beside a media panel, for walking through features. Alternate rows with <code>--reverse</code>. An image or video in the panel fills it and is cropped to 4:3.</p>
               <div class="catalog__meta">
                 <ul class="catalog__classes" role="list" aria-label="Classes">
                   <li><code>.feature-row</code></li>
@@ -385,7 +385,9 @@
                     <p class="mt-4">Changing a colour in one place updates it everywhere.</p>
                     <a href="article.html" class="btn btn--secondary mt-6">Read the guide</a>
                   </div>
-                  <div class="feature-row__media" aria-hidden="true"></div>
+                  <div class="feature-row__media">
+                    <img src="../images/placeholder.svg" alt="" width="1200" height="800" loading="lazy">
+                  </div>
                 </div>
               </div>
             </div>
