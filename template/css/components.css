@@ -52,6 +52,12 @@
       border-color var(--duration-slow) var(--ease-out);
   }
 
+  /* The container needs the nav's height for .site-nav__inner's 100% to resolve,
+     so the logo, links and actions are centred in the bar */
+  .site-nav > .container {
+    block-size: 100%;
+  }
+
   .site-nav__inner {
     display: flex;
     align-items: center;

@@ -20,10 +20,27 @@ export interface NavItemInput {
   layout?: Layout;
 }
 
+export interface LogoImage {
+  /** Path from the site root, e.g. images/logo.svg */
+  src: string;
+  width: number;
+  height: number;
+}
+
+export interface SiteLogo {
+  light: LogoImage;
+  /** A version for dark mode, shown instead of `light` there */
+  dark?: LogoImage;
+  /** The logo already shows the name: show it alone, with the name as screen-reader text */
+  includesName?: boolean;
+}
+
 export interface SiteOptions {
   siteName: string;
   tagline?: string;
   navItems: NavItemInput[];
+  /** A logo for the nav on the reader's pages; without one the nav shows the name */
+  logo?: SiteLogo;
   /** Year for the footer copyright; defaults to the current year. */
   year?: number;
 }
@@ -110,7 +127,7 @@ export function buildSite(template: Map<string, string>, options: SiteOptions): 
   ];
   const ownPage = (html: string, from: string, head: HeadInfo) => {
     let out = setHead(html, head);
-    out = setLogo(out, name, rel(from, 'index.html'));
+    out = setLogo(out, name, from, options.logo);
     out = setNav(out, navFor(from));
     out = setFooterLinks(out, navFor(from));
     return footerCopy(out);
@@ -255,8 +272,22 @@ function setHead(html: string, head: HeadInfo): string {
     '<!-- Add a share image: <meta property="og:image" content="https://your-domain/images/share.png"> -->', 'og:image');
 }
 
-function setLogo(html: string, name: string, href: string): string {
-  return replaceOnce(html, /<a href="[^"]*" class="site-nav__logo">[^<]*<\/a>/, `<a href="${href}" class="site-nav__logo">${name}</a>`, 'nav logo');
+/**
+ * The nav logo: the name, or a logo image beside it (--with-mark), or the logo
+ * alone with the name as screen-reader text (--mark-only). The image is
+ * decorative either way, because the name is in the link.
+ */
+function setLogo(html: string, name: string, from: string, logo?: SiteLogo): string {
+  const href = rel(from, 'index.html');
+  return replaceOnce(html, /^([ \t]*)<a href="[^"]*" class="site-nav__logo">[^<]*<\/a>/m, (_, indent: string) => {
+    if (!logo) return `${indent}<a href="${href}" class="site-nav__logo">${name}</a>`;
+    const img = (image: LogoImage, variant?: 'light' | 'dark') =>
+      `<img class="site-nav__mark${variant ? ` site-nav__mark--${variant}` : ''}" src="${rel(from, image.src)}" alt="" width="${image.width}" height="${image.height}">`;
+    const lines = logo.dark ? [img(logo.light, 'light'), img(logo.dark, 'dark')] : [img(logo.light)];
+    lines.push(logo.includesName ? `<span class="sr-only">${name}</span>` : name);
+    const modifier = logo.includesName ? 'mark-only' : 'with-mark';
+    return [`${indent}<a href="${href}" class="site-nav__logo site-nav__logo--${modifier}">`, ...lines.map((l) => `${indent}  ${l}`), `${indent}</a>`].join('\n');
+  }, 'nav logo');
 }
 
 function setNav(html: string, items: { label: string; href: string }[]): string {
@@ -302,7 +333,15 @@ export function relink(html: string, from: string, to: string, moved: Map<string
 }
 
 /** A Markdown section for the project's README, CLAUDE.md and AGENTS.md. */
-export function projectNotes(siteName: string, pages: SitePage[], brandColor?: string): string {
+export interface ProjectExtras {
+  logo?: SiteLogo | null;
+  icons?: { from: 'favicon' | 'logo' | 'monogram' | null; noSvg?: boolean };
+}
+
+export function projectNotes(siteName: string, pages: SitePage[], brandColor?: string, extras: ProjectExtras = {}): string {
+  const { logo, icons } = extras;
+  const iconFiles = icons?.noSvg ? '`favicon.ico` and `apple-touch-icon.png`' : '`favicon.ico`, `favicon.svg` and `apple-touch-icon.png`';
+  const iconSource = { favicon: 'made from your icon', logo: 'made from your logo', monogram: "a placeholder of the site's initials", none: "the starter's placeholder" }[icons?.from ?? 'none'];
   return `## This project: ${siteName.trim()}
 
 Created from the Modern Web Starter.
@@ -317,5 +356,10 @@ Created from the Modern Web Starter.
 ${brandColor ? `- **Brand colour:** the accent tokens use a \`--color-brand-*\` scale generated from ${brandColor}
   (see css/tokens.css), chosen so text and buttons meet WCAG AA. Where the conventions
   below say "amber" for accents, read "brand". Warnings still use the amber scale.
+` : ''}- **Icons:** ${iconFiles} at the root are ${iconSource}. Replace them
+  with your own, keeping the names; every page links to them.
+${logo ? `- **Logo:** \`${logo.light.src}\`${logo.dark ? ` (and \`${logo.dark.src}\` in dark mode)` : ''} is in the nav on your pages
+  (\`.site-nav__logo--${logo.includesName ? 'mark-only' : 'with-mark'}\`, see the Site logo entry in the component catalog).
+  Copy the nav from an existing page when you add one.
 ` : ''}`;
 }
