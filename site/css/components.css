@@ -52,6 +52,12 @@
       border-color var(--duration-slow) var(--ease-out);
   }
 
+  /* The container needs the nav's height for .site-nav__inner's 100% to resolve,
+     so the logo, links and actions are centred in the bar */
+  .site-nav > .container {
+    block-size: 100%;
+  }
+
   .site-nav__inner {
     display: flex;
     align-items: center;
@@ -68,6 +74,46 @@
     flex-shrink: 0;
   }
 
+  /* A logo mark (inline SVG or <img>) beside the name, or in place of it.
+     --with-mark: the name stays visible, so hide the mark from screen readers
+     (aria-hidden="true" on an SVG, alt="" on an image).
+     --mark-only: keep the name in the link as <span class="sr-only">. */
+  .site-nav__logo--with-mark,
+  .site-nav__logo--mark-only {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-nav__mark {
+    display: block;
+    block-size: 1.5em;
+    inline-size: auto;
+    max-block-size: calc(var(--nav-height) - var(--space-4));
+    flex-shrink: 0;
+  }
+
+  /* Mark-only logos are usually wordmarks, so give them more height */
+  .site-nav__logo--mark-only .site-nav__mark {
+    block-size: 2em;
+  }
+
+  /* An image logo with a light and a dark version: show the one for the theme.
+     An inline SVG using currentColor needs neither. */
+  .site-nav__mark--dark {
+    display: none;
+  }
+
+  [data-theme="dark"] .site-nav__mark--light,
+  .os-dark:not([data-theme="light"]) .site-nav__mark--light {
+    display: none;
+  }
+
+  [data-theme="dark"] .site-nav__mark--dark,
+  .os-dark:not([data-theme="light"]) .site-nav__mark--dark {
+    display: block;
+  }
+
   .site-nav__links {
     display: flex;
     align-items: center;
@@ -82,6 +128,7 @@
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-md);
     text-decoration: none;
+    white-space: nowrap;
     transition:
       color var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out);
@@ -163,6 +210,10 @@
     background-color: var(--surface-sunken);
   }
 
+  /* The links collapse into the menu below 768px, and at any width where they
+     don't fit on one row: main.js measures the nav and adds .site-nav--collapsed.
+     The media query works before JS runs; the two blocks below must match. */
+
   @media (max-width: 768px) {
     .nav-toggle {
       display: flex;
@@ -187,11 +238,42 @@
 
     .site-nav__link {
       padding: var(--space-3) var(--space-4);
+      white-space: normal;
     }
 
     .site-nav__actions {
       margin-inline-start: auto;
     }
+  }
+
+  .site-nav--collapsed .nav-toggle {
+    display: flex;
+  }
+
+  .site-nav--collapsed .site-nav__links {
+    display: none;
+    position: absolute;
+    inset-block-start: var(--nav-height);
+    inset-inline: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-4);
+    background-color: var(--surface-page);
+    border-block-end: 1px solid var(--border-subtle);
+    gap: var(--space-1);
+  }
+
+  .site-nav--collapsed .site-nav__links.is-open {
+    display: flex;
+  }
+
+  .site-nav--collapsed .site-nav__link {
+    padding: var(--space-3) var(--space-4);
+    white-space: normal;
+  }
+
+  .site-nav--collapsed .site-nav__actions {
+    margin-inline-start: auto;
   }
 
 
@@ -1311,6 +1393,15 @@
     overflow: hidden;
   }
 
+  /* An image or video fills the panel and is cropped to its 4:3 shape. */
+  .feature-row__media > :is(img, video, picture),
+  .feature-row__media > picture > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
   @media (max-width: 768px) {
     .feature-row {
       grid-template-columns: 1fr;
@@ -1639,10 +1730,13 @@
     margin-block-end: var(--space-6);
   }
 
+  /* The author is a <figcaption>: undo the italic, centred caption style from base.css. */
   .testimonial__author {
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    font-style: normal;
+    text-align: start;
   }
 
   .testimonial__avatar {
