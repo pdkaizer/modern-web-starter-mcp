@@ -143,19 +143,10 @@ Every surface, border, and text colour on this page responds to the toggle. The 
 
 ## Rules to follow
 
-Rule | Why |
-
-Never use hardcoded colours in components |
-They won't respond to theme changes |
-
-Never add dark mode overrides in component files |
-Dark mode lives in `tokens.css` only |
-
-Always reference semantic tokens, not primitives |
-Primitives don't change between themes |
-
-Keep the anti-flash script inline in `<head>` |
-External scripts cause flash |
-
-Use `:root:not([data-theme="light"])` for OS media query |
-Prevents media query from overriding explicit user choice |
+| Rule | Why |
+| --- | --- |
+| Never use hardcoded colours in components | They won't respond to theme changes |
+| Never add dark mode overrides in component files | Dark mode lives in `tokens.css` only |
+| Always reference semantic tokens, not primitives | Primitives don't change between themes |
+| Keep the anti-flash script inline in `<head>` | External scripts cause flash |
+| Use `:root:not([data-theme="light"])` for OS media query | Prevents media query from overriding explicit user choice |

@@ -124,14 +124,10 @@ Firefox 97+
 
 Safari 15.4+
 
-Feature | Chrome | Firefox | Safari | Baseline |
-
-CSS Cascade Layers | 99 | 97 | 15.4 | March 2022 |
-
-CSS Custom Properties | 49 | 31 | 9.1 | March 2016 |
-
-Container Queries | 105 | 110 | 16 | February 2023 |
-
-`color-mix()` | 111 | 113 | 16.2 | May 2023 |
-
-`clamp()` | 79 | 75 | 13.1 | July 2020 |
+| Feature | Chrome | Firefox | Safari | Baseline |
+| --- | --- | --- | --- | --- |
+| CSS Cascade Layers | 99 | 97 | 15.4 | March 2022 |
+| CSS Custom Properties | 49 | 31 | 9.1 | March 2016 |
+| Container Queries | 105 | 110 | 16 | February 2023 |
+| `color-mix()` | 111 | 113 | 16.2 | May 2023 |
+| `clamp()` | 79 | 75 | 13.1 | July 2020 |

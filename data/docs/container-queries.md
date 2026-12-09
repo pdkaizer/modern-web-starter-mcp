@@ -58,13 +58,11 @@ The two required steps
 
 ### container-type values
 
-Value | Queries available | Use for |
-
-`inline-size` | Width (inline axis) | Most responsive components |
-
-`size` | Width and height | Components that need both axes |
-
-`normal` | Style queries only | Default — not a size container |
+| Value | Queries available | Use for |
+| --- | --- | --- |
+| `inline-size` | Width (inline axis) | Most responsive components |
+| `size` | Width and height | Components that need both axes |
+| `normal` | Style queries only | Default — not a size container |
 
 ## Try it
 

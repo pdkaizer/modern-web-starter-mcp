@@ -120,19 +120,11 @@ Every page — in <head> (pages in pages/ use ../)
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 ```
 
-File | What it is | Used for |
-
-`favicon.svg` |
-The icon as a vector, sharp at any size |
-Browser tabs and bookmarks in browsers that support SVG icons |
-
-`favicon.ico` |
-16, 32 and 48px PNGs in one file |
-Browsers that don't use the SVG, and anything that asks for `/favicon.ico` directly |
-
-`apple-touch-icon.png` |
-180×180, square corners, no transparency |
-The icon when someone adds the site to an iPhone or iPad home screen |
+| File | What it is | Used for |
+| --- | --- | --- |
+| `favicon.svg` | The icon as a vector, sharp at any size | Browser tabs and bookmarks in browsers that support SVG icons |
+| `favicon.ico` | 16, 32 and 48px PNGs in one file | Browsers that don't use the SVG, and anything that asks for `/favicon.ico` directly |
+| `apple-touch-icon.png` | 180×180, square corners, no transparency | The icon when someone adds the site to an iPhone or iPad home screen |
 
 - Keep them at the root. Browsers ask for `/favicon.ico` even on pages without the link tags, and a missing file logs a 404 on every page load.
 
@@ -154,22 +146,11 @@ When the Modern Web Starter MCP creates a project, it asks whether you have a lo
 
 ## Rules to follow
 
-Rule | Why |
-
-A mark beside the name gets `alt=""` or `aria-hidden="true"` |
-The name is already in the link; otherwise it's read twice |
-
-A mark on its own keeps the name in a `.sr-only` span |
-The link needs an accessible name, even if the image doesn't load |
-
-Give logo images `width` and `height` |
-The browser reserves the space, so the nav doesn't shift |
-
-A dark logo needs `currentColor` or a dark version |
-Otherwise it disappears on the dark nav |
-
-Swap logo images with the theme classes, not `<picture>` |
-`<picture>` ignores the theme toggle |
-
-Keep the icon files' names and their place at the root |
-Every page links to them, and browsers ask for `/favicon.ico` |
+| Rule | Why |
+| --- | --- |
+| A mark beside the name gets `alt=""` or `aria-hidden="true"` | The name is already in the link; otherwise it's read twice |
+| A mark on its own keeps the name in a `.sr-only` span | The link needs an accessible name, even if the image doesn't load |
+| Give logo images `width` and `height` | The browser reserves the space, so the nav doesn't shift |
+| A dark logo needs `currentColor` or a dark version | Otherwise it disappears on the dark nav |
+| Swap logo images with the theme classes, not `<picture>` | `<picture>` ignores the theme toggle |
+| Keep the icon files' names and their place at the root | Every page links to them, and browsers ask for `/favicon.ico` |
