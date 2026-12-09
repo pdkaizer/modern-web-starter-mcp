@@ -1,6 +1,6 @@
 {
   "name": "modern-web-starter-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for the Modern Web Starter: conventions, design tokens, docs, a CSS checker, and tools to start a branded, accessible site.",
   "keywords": [
     "mcp",
