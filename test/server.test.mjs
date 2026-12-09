@@ -48,6 +48,7 @@ test('read_docs returns the conventions and docs pages', async () => {
   const client = await connect({ fileAccess: false });
   assert.match(text(await client.callTool({ name: 'read_docs', arguments: { page: 'conventions' } })), /accent-fg/);
   assert.match(text(await client.callTool({ name: 'read_docs', arguments: { page: 'layers' } })), /# Cascade Layers/);
+  assert.match(text(await client.callTool({ name: 'read_docs', arguments: { page: 'logo-and-icons' } })), /# Logo and Icons[\s\S]*site-nav__logo--mark-only[\s\S]*apple-touch-icon\.png/);
 });
 
 test('find_token: by purpose, by name and by colour', async () => {

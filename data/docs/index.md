@@ -1,4 +1,4 @@
-<!-- Source: https://docs.modern-web-starter.com/ (web-starter-docs@b3e511c) -->
+<!-- Source: https://docs.modern-web-starter.com/ (web-starter-docs@05aa320) -->
 
 v1.0 — Modern Web Starter
 
@@ -92,6 +92,8 @@ Project structure
 ```
 /
 ├── index.html                  # Home / component showcase
+├── favicon.ico, favicon.svg    # Placeholder icons: replace with your own
+├── apple-touch-icon.png
 ├── pages/
 │   ├── landing.html            # Marketing landing page
 │   ├── article.html            # Long-form prose + TOC
