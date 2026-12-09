@@ -148,32 +148,10 @@ If you feel the need for `!important`, you're in the wrong layer. Move the rule 
 
 ## Layer reference
 
-Layer |
-File |
-Purpose |
-Add new rules here? |
-
-`reset` |
-`reset.css` |
-Browser normalisation |
-Rarely |
-
-`tokens` |
-`tokens.css` |
-All CSS custom properties |
-For new tokens |
-
-`base` |
-`base.css` |
-Element-level defaults |
-For new element styles |
-
-`components` |
-`components.css` |
-Named UI patterns |
-Yes — for new components |
-
-`utilities` |
-`utilities.css` |
-Single-purpose helpers |
-Yes — for new utilities |
+| Layer | File | Purpose | Add new rules here? |
+| --- | --- | --- | --- |
+| `reset` | `reset.css` | Browser normalisation | Rarely |
+| `tokens` | `tokens.css` | All CSS custom properties | For new tokens |
+| `base` | `base.css` | Element-level defaults | For new element styles |
+| `components` | `components.css` | Named UI patterns | Yes — for new components |
+| `utilities` | `utilities.css` | Single-purpose helpers | Yes — for new utilities |

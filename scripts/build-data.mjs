@@ -24,6 +24,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { decode, htmlToMarkdown } from './docs-markdown.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const STARTER = resolve(process.env.STARTER_DIR ?? join(root, '..', 'web-starter'));
@@ -118,39 +119,6 @@ writeFileSync(join(DATA, 'tokens.json'), JSON.stringify({ source: `web-starter@$
 // ── Docs ──────────────────────────────────────────────────────────────────────
 const DOC_PAGES = ['index', 'layers', 'tokens', 'dark-mode', 'container-queries', 'logo-and-icons'];
 
-const decode = (s) => s
-  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-  .replace(/&nbsp;/g, ' ').replace(/&rarr;/g, '→').replace(/&larr;/g, '←').replace(/&mdash;/g, '—')
-  .replace(/&amp;/g, '&');
-
-function htmlToMarkdown(html) {
-  let s = html;
-  s = s.replace(/<(script|style|svg|nav)\b[\s\S]*?<\/\1>/gi, '');
-  s = s.replace(/<aside[^>]*aria-label="About Design Bytes"[\s\S]*?<\/aside>/gi, '');
-  s = s.replace(/<div class="docs-pagination"[\s\S]*?<\/div>\s*(?=<\/article>|<\/div><!--|$)/gi, '');
-  // Code blocks first, so their contents are kept verbatim.
-  const blocks = [];
-  s = s.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, code) => {
-    blocks.push('```\n' + decode(code.replace(/<[^>]+>/g, '')).trim() + '\n```');
-    return `\n\n@@BLOCK${blocks.length - 1}@@\n\n`;
-  });
-  s = s.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n\n');
-  s = s.replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n\n');
-  s = s.replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n### $1\n\n');
-  s = s.replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, '\n\n#### $1\n\n');
-  s = s.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, '`$1`');
-  s = s.replace(/<li[^>]*>/gi, '\n- ');
-  s = s.replace(/<tr[^>]*>/gi, '\n');
-  s = s.replace(/<\/t[dh]>/gi, ' | ');
-  s = s.replace(/<br\s*\/?>/gi, '\n');
-  s = s.replace(/<\/(p|div|section|article|header|table|ul|ol|blockquote)>/gi, '\n\n');
-  s = s.replace(/<[^>]+>/g, '');
-  s = decode(s);
-  s = s.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n');
-  s = s.replace(/\n{3,}/g, '\n\n').trim();
-  s = s.replace(/@@BLOCK(\d+)@@/g, (_, i) => blocks[Number(i)]);
-  return s + '\n';
-}
 
 const docsIndex = [];
 for (const page of DOC_PAGES) {
