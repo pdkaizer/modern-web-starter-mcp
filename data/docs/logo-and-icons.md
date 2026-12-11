@@ -1,4 +1,4 @@
-<!-- Source: https://docs.modern-web-starter.com/logo-and-icons (web-starter-docs@05aa320) -->
+<!-- Source: https://docs.modern-web-starter.com/logo-and-icons (web-starter-docs@3727243) -->
 
 Guide
 

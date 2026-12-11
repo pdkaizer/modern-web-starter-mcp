@@ -289,7 +289,7 @@
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-widest);
     text-transform: uppercase;
-    color: var(--accent-fg);
+    color: var(--accent-2-fg);
     margin-block-end: var(--space-4);
   }
 
@@ -330,7 +330,7 @@
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-widest);
     text-transform: uppercase;
-    color: var(--accent-fg);
+    color: var(--accent-2-fg);
     margin-block-end: var(--space-6);
   }
 
@@ -533,7 +533,7 @@
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-widest);
     text-transform: uppercase;
-    color: var(--accent-fg);
+    color: var(--accent-2-fg);
     margin-block-end: var(--space-3);
   }
 
@@ -585,6 +585,12 @@
     color: var(--accent-hover);
   }
 
+  .badge--secondary {
+    background-color: var(--accent-2-muted);
+    border-color: transparent;
+    color: var(--accent-2-hover);
+  }
+
 
   /* ── Section ─────────────────────────────────────────────────────────────── */
 
@@ -605,7 +611,7 @@
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-widest);
     text-transform: uppercase;
-    color: var(--accent-fg);
+    color: var(--accent-2-fg);
     margin-block-end: var(--space-4);
   }
 
@@ -863,6 +869,11 @@
     border-color: var(--accent-muted);
   }
 
+  .callout--secondary {
+    background-color: var(--accent-2-subtle);
+    border-color: var(--accent-2-muted);
+  }
+
   .callout__title {
     font-family: var(--font-sans);
     font-size: var(--size-sm);
@@ -881,7 +892,7 @@
   /* ── Email sign-up ───────────────────────────────────────────────────────── */
   /*
    * Panel with a heading, short pitch and a one-field email form.
-   * Variants: .signup--accent (amber-tinted panel)
+   * Variants: .signup--accent (tinted with the primary accent), .signup--secondary (with the secondary accent)
    * JS hooks: [data-signup] on the form, [data-signup-input], [data-signup-error]
    *
    * Component tokens:
@@ -902,6 +913,11 @@
   .signup--accent {
     background-color: var(--accent-subtle);
     border-color: var(--accent-muted);
+  }
+
+  .signup--secondary {
+    background-color: var(--accent-2-subtle);
+    border-color: var(--accent-2-muted);
   }
 
   .signup__title {
@@ -1592,7 +1608,7 @@
     inset: 0;
     background: radial-gradient(
       ellipse 80% 60% at 50% -10%,
-      color-mix(in srgb, var(--accent-default) 12%, transparent),
+      color-mix(in srgb, var(--accent-2-default) 12%, transparent),
       transparent
     );
     pointer-events: none;
@@ -1639,8 +1655,8 @@
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-widest);
     text-transform: uppercase;
-    color: var(--accent-hover);
-    background-color: var(--accent-muted);
+    color: var(--accent-2-hover);
+    background-color: var(--accent-2-muted);
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-full);
     margin-block-end: var(--space-4);
@@ -1690,7 +1706,7 @@
     content: '';
     width: 1rem;
     height: 1rem;
-    background-color: var(--accent-default);
+    background-color: var(--accent-2-default);
     border-radius: var(--radius-full);
     flex-shrink: 0;
     clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
@@ -2256,7 +2272,7 @@
   .sparkline__bar {
     flex: 1;
     height: var(--bar-height, 50%);
-    background-color: var(--accent-default);
+    background-color: var(--accent-2-default);
     border-radius: 2px 2px 0 0;
     opacity: 0.7;
   }

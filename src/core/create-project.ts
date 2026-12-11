@@ -9,7 +9,7 @@ import { TEMPLATE_DIR } from './data.js';
 import { IMAGE_TYPES, imageSize } from './gallery.js';
 import { DEFAULT_ICON_COLOR, ICON_SOURCE_TYPES, iconsFromImage, iconsFromMonogram, initials, type IconFiles } from './icons.js';
 import { buildSite, projectNotes, type LogoImage, type SiteLogo, type SiteOptions, type SitePage } from './site-setup.js';
-import { applyBrandToTokensCss, applyFontLink, applyFontsToTokensCss, brandTokens, planFonts, type BrandTokens, type FontOptions, type FontPlan } from './brand.js';
+import { applyBrandToTokensCss, applyFontLink, applyFontsToTokensCss, brandTokens, planFonts, secondaryCloseness, STARTER_ACCENT, type BrandTokens, type FontOptions, type FontPlan } from './brand.js';
 
 export interface LogoInput {
   /** Absolute path of the logo file */
@@ -22,6 +22,8 @@ export interface LogoInput {
 
 export interface BrandOptions {
   brandColor?: string;
+  /** A second brand colour for eyebrows, labels, highlights and decoration (--accent-2-*) */
+  secondaryColor?: string;
   fonts?: FontOptions;
   logo?: LogoInput;
   /** Absolute path of a square icon file for the favicon */
@@ -44,6 +46,9 @@ export interface CreateProjectResult {
   files: string[];
   pages: SitePage[];
   brand: BrandTokens | null;
+  secondary: BrandTokens | null;
+  /** Set when the secondary colour is too close to the primary to read as a second colour */
+  secondaryNote: string | null;
   fonts: FontPlan | null;
   logo: SiteLogo | null;
   icons: IconResult;
@@ -78,6 +83,9 @@ export function createProject(directory: string, site: SiteOptions, brandOptions
   const fonts = hasFonts ? planFonts(brandOptions.fonts!) : null;
   let tokensCss = readFileSync(join(TEMPLATE_DIR, 'css', 'tokens.css'), 'utf8');
   if (brand) tokensCss = applyBrandToTokensCss(tokensCss, brand);
+  const secondary = brandOptions.secondaryColor ? brandTokens(brandOptions.secondaryColor, 'secondary') : null;
+  if (secondary) tokensCss = applyBrandToTokensCss(tokensCss, secondary);
+  const secondaryNote = secondary ? secondaryCloseness(brand?.scale.brand ?? STARTER_ACCENT, secondary.scale.brand) : null;
   if (fonts) {
     tokensCss = applyFontsToTokensCss(tokensCss, fonts);
     for (const [path, contents] of built.write) built.write.set(path, applyFontLink(contents, fonts));
@@ -118,7 +126,7 @@ export function createProject(directory: string, site: SiteOptions, brandOptions
   }
 
   // Tell the reader (and their assistant) how the project is laid out.
-  const notes = projectNotes(site.siteName, built.pages, brand?.scale.brand, { logo, icons });
+  const notes = projectNotes(site.siteName, built.pages, brand?.scale.brand, { logo, icons, secondaryColor: secondary?.scale.brand });
   for (const doc of ['README.md', 'CLAUDE.md', 'AGENTS.md']) {
     const path = join(directory, doc);
     if (!existsSync(path)) continue;
@@ -127,7 +135,7 @@ export function createProject(directory: string, site: SiteOptions, brandOptions
     writeFileSync(path, heading ? text.replace(heading[0], `${heading[0]}\n${notes}\n`) : `${notes}\n${text}`);
   }
 
-  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort(), pages: built.pages, brand, fonts, logo, icons };
+  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort(), pages: built.pages, brand, secondary, secondaryNote, fonts, logo, icons };
 }
 
 interface LogoFile { source: string; type: string; image: LogoImage }

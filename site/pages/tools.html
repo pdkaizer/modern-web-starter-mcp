@@ -89,7 +89,7 @@
         <p>Tools marked <span class="badge">Local only</span> write files on your computer, and only where you say.</p>
 
         <h2 id="create-project"><code>create_project</code> <span class="badge">Local only</span></h2>
-        <p>Starts a new site in an empty folder. Your assistant asks for the site's name and main nav items, and offers a tagline, a brand colour, fonts, a logo and an icon. You get a home page and a page for each nav item, either a basic page or a copy of the article, landing or sidebar layout, with the name, nav and footer filled in.</p>
+        <p>Starts a new site in an empty folder. Your assistant asks for the site's name and main nav items, and offers a tagline, a brand colour (and a second one, if you have it), fonts, a logo and an icon. You get a home page and a page for each nav item, either a basic page or a copy of the article, landing or sidebar layout, with the name, nav and footer filled in.</p>
         <p>Your logo goes in the nav on every page, beside the site name or, if it already shows the name, on its own. Give a second version for dark mode if your logo is dark. Your icon becomes the favicon set (<code>favicon.ico</code>, <code>favicon.svg</code> and <code>apple-touch-icon.png</code>). Without one, a square logo is used, or else a placeholder of your initials in your brand colour.</p>
         <p>The starter's showcase, demo layouts and component catalog go in <code>pages/examples/</code>, so your assistant can copy from them. Delete the folder when you're done.</p>
         <p>Try asking:</p>
@@ -101,9 +101,11 @@
 
         <h2 id="brand-tokens"><code>brand_tokens</code></h2>
         <p>Turns a brand colour and heading or body fonts into token edits for a project you already have. The accent shades are picked by measuring contrast, so text, links and buttons meet WCAG AA in light and dark mode. If your colour is too light or dark for text, it's kept for decorative accents and the report says why.</p>
+        <p>Give it a second brand colour too, and it becomes the secondary accent: eyebrows, labels, highlights and decoration. Links, buttons and focus rings stay in your main brand colour.</p>
         <p>Try asking:</p>
         <ul>
           <li>“Use #e4572e as my brand colour.”</li>
+          <li>“Add #0f766e as a second brand colour.”</li>
           <li>“Set the headings in Fraunces and the body text in Source Sans 3.”</li>
         </ul>
 
@@ -123,7 +125,7 @@
         </ul>
 
         <h2 id="check-css"><code>check_css</code></h2>
-        <p>Checks CSS against the starter's rules: styles outside a layer or in the wrong one, <code>!important</code>, hard-coded colours, colour primitives in components, <code>--accent-default</code> used for text, removed focus outlines, specificity hacks, and dark-mode overrides that miss the visitor's system dark mode. Your assistant runs it on its own CSS before showing it to you.</p>
+        <p>Checks CSS against the starter's rules: styles outside a layer or in the wrong one, <code>!important</code>, hard-coded colours, colour primitives in components, <code>--accent-default</code> used for text, the secondary accent on links or buttons, removed focus outlines, specificity hacks, and dark-mode overrides that miss the visitor's system dark mode. Your assistant runs it on its own CSS before showing it to you.</p>
         <p>Try asking:</p>
         <ul>
           <li>“Check this CSS against the starter's rules.”</li>

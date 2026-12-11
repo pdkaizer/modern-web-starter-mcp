@@ -28,6 +28,8 @@ const fontSchema = (role: string) => z.object({
 
 const brandColorSchema = z.string().trim().regex(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Use a hex colour like #2563eb.')
   .optional().describe("The user's brand colour as hex, e.g. #2563eb. Omit to keep the starter's amber.");
+const secondaryColorSchema = z.string().trim().regex(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Use a hex colour like #0f766e.')
+  .optional().describe("An optional second brand colour as hex, e.g. #0f766e, for eyebrows, labels, highlights and decoration (--accent-2-*). Links, buttons and focus rings stay on the brand colour. Omit to use the brand colour for both.");
 
 export interface ServerOptions {
   /** Register tools that read or write the reader's files. True locally, false when hosted. */
@@ -104,18 +106,19 @@ export function createServer(options: ServerOptions): McpServer {
   server.registerTool('brand_tokens', {
     title: 'Brand colour and fonts as Modern Web Starter tokens',
     description: [
-      'Turn a brand colour and/or heading and body fonts into edits for an existing Modern Web Starter project: a --color-brand-* scale, the accent and focus-ring tokens for light and dark mode, the font tokens and the Google Fonts <link>.',
+      'Turn a brand colour, an optional secondary colour and/or heading and body fonts into edits for an existing Modern Web Starter project: a --color-brand-* scale, the accent and focus-ring tokens for light and dark mode, a --color-brand-2-* scale and the --accent-2-* tokens for the secondary colour, the font tokens and the Google Fonts <link>.',
       'Accent shades are chosen by measuring contrast, so text, links and buttons meet WCAG AA (4.5:1) in both modes; if the brand colour itself is too light or dark for text, it is kept for decorative accents and the report explains why.',
       'Returns the edits to make; it changes no files. For a new project, pass the same options to create_project instead.',
     ].join(' '),
-    inputSchema: { brandColor: brandColorSchema, headingFont: fontSchema('heading'), bodyFont: fontSchema('body') },
+    inputSchema: { brandColor: brandColorSchema, secondaryColor: secondaryColorSchema, headingFont: fontSchema('heading'), bodyFont: fontSchema('body') },
     annotations: { readOnlyHint: true, openWorldHint: false },
-  }, async ({ brandColor, headingFont, bodyFont }) => {
+  }, async ({ brandColor, secondaryColor, headingFont, bodyFont }) => {
     try {
-      if (!brandColor && !headingFont && !bodyFont) throw new Error('Give a brandColor, a headingFont or a bodyFont.');
+      if (!brandColor && !secondaryColor && !headingFont && !bodyFont) throw new Error('Give a brandColor, a secondaryColor, a headingFont or a bodyFont.');
       const brand = brandColor ? brandTokens(brandColor) : null;
+      const secondary = secondaryColor ? brandTokens(secondaryColor, 'secondary') : null;
       const fonts = headingFont || bodyFont ? planFonts({ heading: headingFont, body: bodyFont }) : null;
-      return { content: [{ type: 'text', text: formatBrandInstructions(brand, fonts) }] };
+      return { content: [{ type: 'text', text: formatBrandInstructions(brand, fonts, secondary) }] };
     } catch (error) {
       return { isError: true, content: [{ type: 'text', text: (error as Error).message }] };
     }
@@ -155,7 +158,7 @@ export function createServer(options: ServerOptions): McpServer {
 
   server.registerTool('check_css', {
     title: 'Check CSS against the starter rules',
-    description: 'Check CSS for Modern Web Starter rule violations: styles outside a layer, unknown or mismatched layers, !important, hard-coded colours, colour primitives in components, --accent-default used for text, removed focus outlines, specificity hacks and incomplete dark-mode overrides. Pass the CSS text; give the filename (e.g. components.css) to also check it uses the right layer.',
+    description: 'Check CSS for Modern Web Starter rule violations: styles outside a layer, unknown or mismatched layers, !important, hard-coded colours, colour primitives in components, --accent-default or --accent-2-default used for text, the secondary accent (--accent-2-*) on links, buttons or hover and focus states, removed focus outlines, specificity hacks and incomplete dark-mode overrides. Pass the CSS text; give the filename (e.g. components.css) to also check it uses the right layer.',
     inputSchema: {
       css: z.string().min(1).describe('The CSS to check.'),
       filename: z.string().optional().describe('The file it belongs in, e.g. "components.css" or "css/utilities.css".'),
@@ -173,6 +176,7 @@ export function createServer(options: ServerOptions): McpServer {
         'Create a new site from the Modern Web Starter in a new, empty folder on this computer.',
         'Before calling this, ask the user for the site\'s name and its main navigation items (for example About, Services, Contact), and offer to add a one-line tagline. Use their words; don\'t make these up. Home is always included.',
         'Also ask whether they have a brand colour and heading or body fonts; skip any they don\'t have. A brand colour becomes accent tokens that meet WCAG AA in light and dark mode (see brand_tokens).',
+        'If they give a brand colour, ask whether they have any other brand colours. A second one becomes the secondary accent, used for eyebrows, labels, highlights and decoration; links and buttons stay on the brand colour. Don\'t suggest one if they don\'t have it.',
         'Ask too whether they have a logo file (and a version for dark mode, and whether the logo already shows the site name) and a square icon for the browser tab. The logo goes in the nav on every page. The icon becomes favicon.ico, favicon.svg and apple-touch-icon.png; without one, a square logo is used, or else a placeholder of the site\'s initials in the brand colour.',
         'If they want a gallery of their own images, call add_gallery afterwards.',
         'Each nav item becomes a page: "basic" (a heading and a text section, the default) or a copy of a demo layout to edit: "article" (long-form text with a table of contents), "landing" (marketing sections) or "sidebar" (a listing with a filter sidebar).',
@@ -188,6 +192,7 @@ export function createServer(options: ServerOptions): McpServer {
           layout: z.enum(LAYOUTS).optional().describe('Page layout: basic (default), article, landing or sidebar.'),
         })).min(1).max(8).describe('The main navigation items, in order, not including Home.'),
         brandColor: brandColorSchema,
+        secondaryColor: secondaryColorSchema,
         headingFont: fontSchema('heading'),
         bodyFont: fontSchema('body'),
         logo: z.object({
@@ -198,12 +203,18 @@ export function createServer(options: ServerOptions): McpServer {
         favicon: z.string().min(1).optional().describe('Absolute path of a square icon file (SVG, PNG, JPEG or GIF) for the browser tab and home screen, if the user has one.'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    }, async ({ directory, siteName, tagline, navItems, brandColor, headingFont, bodyFont, logo, favicon }) => {
+    }, async ({ directory, siteName, tagline, navItems, brandColor, secondaryColor, headingFont, bodyFont, logo, favicon }) => {
       try {
-        const result = createProject(directory, { siteName, tagline, navItems }, { brandColor, fonts: { heading: headingFont, body: bodyFont }, logo, favicon });
+        const result = createProject(directory, { siteName, tagline, navItems }, { brandColor, secondaryColor, fonts: { heading: headingFont, body: bodyFont }, logo, favicon });
         const brandLines = result.brand
           ? ['', `Brand colour ${result.brand.scale.brand} (css/tokens.css):`, ...result.brand.notes.map((n) => `  ${n}`),
             `  Lowest contrast of any accent text or button: ${formatRatio(Math.min(...[...result.brand.light.checks, ...result.brand.dark.checks].map((c) => c.ratio)))} (AA needs 4.5:1).`]
+          : [];
+        const secondaryLines = result.secondary
+          ? ['', `Secondary colour ${result.secondary.scale.brand} (css/tokens.css, --accent-2-*): eyebrows, labels, highlights and decoration. Links and buttons stay on the ${result.brand ? 'brand colour' : "starter's amber"}.`,
+            ...result.secondary.notes.map((n) => `  ${n}`),
+            ...(result.secondaryNote ? [`  ${result.secondaryNote}`] : []),
+            `  Lowest contrast of any secondary text: ${formatRatio(Math.min(...[...result.secondary.light.checks, ...result.secondary.dark.checks].map((c) => c.ratio)))} (AA needs 4.5:1).`]
           : [];
         const fontLines = result.fonts ? ['', 'Fonts:', ...result.fonts.notes.map((n) => `  ${n}`)] : [];
         const logoLines = result.logo ? ['', 'Logo:',
@@ -228,6 +239,7 @@ export function createServer(options: ServerOptions): McpServer {
           '',
           'pages/examples/ has the starter\'s showcase, demo layouts and component catalog for reference. Delete it when no longer needed.',
           ...brandLines,
+          ...secondaryLines,
           ...fontLines,
           ...logoLines,
           ...iconLines,

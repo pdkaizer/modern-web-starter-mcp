@@ -194,11 +194,12 @@
 
             <div class="catalog__entry" id="badges">
               <h3 class="catalog__entry-title">Badges</h3>
-              <p class="catalog__entry-description">Small labels for highlighting a word or count, such as "New".</p>
+              <p class="catalog__entry-description">Small labels for highlighting a word or count, such as "New". The secondary variant uses the <code>--accent-2-*</code> tokens, which match the primary accent until you set a secondary colour.</p>
               <div class="catalog__meta">
                 <ul class="catalog__classes" role="list" aria-label="Classes">
                   <li><code>.badge</code></li>
                   <li><code>.badge--accent</code></li>
+                  <li><code>.badge--secondary</code></li>
                 </ul>
                 <p>Used on: <a href="../index.html">Home</a>, <a href="landing.html">Landing</a></p>
               </div>
@@ -206,6 +207,7 @@
                 <div class="flex flex-wrap gap-3">
                   <span class="badge">Default</span>
                   <span class="badge badge--accent">Accent</span>
+                  <span class="badge badge--secondary">Secondary</span>
                 </div>
               </div>
             </div>
@@ -311,12 +313,13 @@
 
             <div class="catalog__entry" id="callouts">
               <h3 class="catalog__entry-title">Callouts</h3>
-              <p class="catalog__entry-description">Boxed notes that surface important information without interrupting the reading flow.</p>
+              <p class="catalog__entry-description">Boxed notes that surface important information without interrupting the reading flow. The secondary variant uses the <code>--accent-2-*</code> tokens, which match the primary accent until you set a secondary colour.</p>
               <div class="catalog__meta">
                 <ul class="catalog__classes" role="list" aria-label="Classes">
                   <li><code>.callout</code></li>
                   <li><code>.callout__title</code></li>
                   <li><code>.callout--accent</code></li>
+                  <li><code>.callout--secondary</code></li>
                 </ul>
                 <p>Used on: <a href="../index.html">Home</a>, <a href="article.html">Article</a></p>
               </div>
@@ -329,6 +332,10 @@
                   <div class="callout callout--accent">
                     <p class="callout__title">Accent callout</p>
                     <p>Use the accent variant for tips and highlights.</p>
+                  </div>
+                  <div class="callout callout--secondary">
+                    <p class="callout__title">Secondary callout</p>
+                    <p>Use the secondary variant to set a second kind of note apart.</p>
                   </div>
                 </div>
               </div>
@@ -552,11 +559,12 @@
 
             <div class="catalog__entry" id="email-signup">
               <h3 class="catalog__entry-title">Email sign-up</h3>
-              <p class="catalog__entry-description">A one-field email form with inline, announced validation. Set the form's <code>action</code> to your email provider's endpoint.</p>
+              <p class="catalog__entry-description">A one-field email form with inline, announced validation. Set the form's <code>action</code> to your email provider's endpoint. Tint the panel with <code>--accent</code> or <code>--secondary</code>.</p>
               <div class="catalog__meta">
                 <ul class="catalog__classes" role="list" aria-label="Classes">
                   <li><code>.signup</code></li>
                   <li><code>.signup--accent</code></li>
+                  <li><code>.signup--secondary</code></li>
                   <li><code>.signup__title</code></li>
                   <li><code>.signup__description</code></li>
                   <li><code>.signup__row</code></li>

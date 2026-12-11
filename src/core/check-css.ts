@@ -16,6 +16,9 @@ export interface Finding {
 
 const LAYERS = ['reset', 'tokens', 'base', 'components', 'utilities'] as const;
 
+// Links, buttons, and focus, hover, active or current states: where the primary accent belongs.
+const INTERACTIVE_SELECTOR = /(^|[\s,>+~(])(a|button)(?=$|[\s.:#[,>+~)])|\.btn\b|:(focus|focus-visible|focus-within|hover|active)\b|\[aria-(current|selected|pressed)|\.is-active\b/;
+
 interface Node {
   prelude: string; // selector or at-rule prelude, comments removed
   line: number;
@@ -161,15 +164,23 @@ export function checkCss(css: string, options: CheckOptions = {}): Finding[] {
         add('primitive-token', 'error', d.line, `"${primitive[1]}" is a colour primitive. Components and utilities must use semantic tokens (--surface-*, --text-*, --border-*, --accent-*).`);
       }
 
-      // 6. --accent-default used for text.
-      if ((d.property === 'color' || d.property === 'fill' || d.property === 'caret-color') && /var\(\s*--accent-default\b/.test(d.value)) {
-        add('accent-default-text', 'error', d.line, `--accent-default is ~3:1 and decorative only. Use var(--accent-fg) for amber text and icons.`);
+      // 6. --accent-default (or the secondary --accent-2-default) used for text.
+      const decorative = d.value.match(/var\(\s*--(accent(?:-2)?)-default\b/);
+      if (decorative && (d.property === 'color' || d.property === 'fill' || d.property === 'caret-color')) {
+        const fg = `--${decorative[1]}-fg`;
+        add('accent-default-text', 'error', d.line, `--${decorative[1]}-default is decorative only and too low in contrast for text. Use var(${fg}) for accent text and icons.`);
       }
-      if (d.property === 'background-color' || d.property === 'background') {
+      if (decorative && decorative[1] === 'accent' && (d.property === 'background-color' || d.property === 'background')) {
         // Button backgrounds use --accent-fg too; flag only on button-like selectors.
-        if (/var\(\s*--accent-default\b/.test(d.value) && /\.btn|button/.test(n.prelude)) {
+        if (/\.btn|button/.test(n.prelude)) {
           add('accent-default-text', 'warning', d.line, `Amber button backgrounds should use var(--accent-fg), not --accent-default.`);
         }
+      }
+
+      // 6b. The secondary accent on something interactive. Conventions: "anything a reader clicks,
+      // or that shows where they are, uses the primary accent ... Don't use it for links or buttons."
+      if (/var\(\s*--accent-2-/.test(d.value) && (INTERACTIVE_SELECTOR.test(n.prelude) || /^outline/.test(d.property))) {
+        add('secondary-accent-interactive', 'warning', d.line, `"${n.prelude}" looks interactive, but --accent-2-* is the secondary accent, for labels, highlights and decoration. Links, buttons, focus rings and hover or active states use the primary accent (--accent-*).`);
       }
 
       // 7. outline removed without a replacement focus style.

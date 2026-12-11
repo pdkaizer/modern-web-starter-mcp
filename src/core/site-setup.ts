@@ -336,10 +336,12 @@ export function relink(html: string, from: string, to: string, moved: Map<string
 export interface ProjectExtras {
   logo?: SiteLogo | null;
   icons?: { from: 'favicon' | 'logo' | 'monogram' | null; noSvg?: boolean };
+  /** The secondary brand colour, normalised to #rrggbb */
+  secondaryColor?: string;
 }
 
 export function projectNotes(siteName: string, pages: SitePage[], brandColor?: string, extras: ProjectExtras = {}): string {
-  const { logo, icons } = extras;
+  const { logo, icons, secondaryColor } = extras;
   const iconFiles = icons?.noSvg ? '`favicon.ico` and `apple-touch-icon.png`' : '`favicon.ico`, `favicon.svg` and `apple-touch-icon.png`';
   const iconSource = { favicon: 'made from your icon', logo: 'made from your logo', monogram: "a placeholder of the site's initials", none: "the starter's placeholder" }[icons?.from ?? 'none'];
   return `## This project: ${siteName.trim()}
@@ -356,6 +358,9 @@ Created from the Modern Web Starter.
 ${brandColor ? `- **Brand colour:** the accent tokens use a \`--color-brand-*\` scale generated from ${brandColor}
   (see css/tokens.css), chosen so text and buttons meet WCAG AA. Where the conventions
   below say "amber" for accents, read "brand". Warnings still use the amber scale.
+` : ''}${secondaryColor ? `- **Secondary colour:** the \`--accent-2-*\` tokens use a \`--color-brand-2-*\` scale generated from
+  ${secondaryColor}, for eyebrows, labels, highlights and decoration. Links, buttons, focus rings and
+  active states stay on the primary accent (see "Primary and secondary accent" below).
 ` : ''}- **Icons:** ${iconFiles} at the root are ${iconSource}. Replace them
   with your own, keeping the names; every page links to them.
 ${logo ? `- **Logo:** \`${logo.light.src}\`${logo.dark ? ` (and \`${logo.dark.src}\` in dark mode)` : ''} is in the nav on your pages

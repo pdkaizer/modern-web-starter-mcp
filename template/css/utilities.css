@@ -99,6 +99,7 @@
   .text-secondary { color: var(--text-secondary); }
   .text-tertiary  { color: var(--text-tertiary); }
   .text-accent    { color: var(--accent-fg); }
+  .text-accent-2  { color: var(--accent-2-fg); }
   .text-invert    { color: var(--text-invert); }
 
   .truncate {
@@ -127,6 +128,7 @@
   .bg-sunken  { background-color: var(--surface-sunken); }
   .bg-invert  { background-color: var(--surface-invert); }
   .bg-accent  { background-color: var(--accent-subtle); }
+  .bg-accent-2 { background-color: var(--accent-2-subtle); }
 
 
   /* ── Border ──────────────────────────────────────────────────────────────── */

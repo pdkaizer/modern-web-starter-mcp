@@ -160,6 +160,14 @@
     --accent-muted:         var(--color-amber-100);
     --accent-fg:            var(--color-amber-700); /* accessible amber for text/fg use: 7.25:1 on white */
 
+    /* Secondary accent: eyebrows, badges, highlights and decoration. Links, buttons,
+       focus rings and active states stay on the primary accent. */
+    --accent-2-default:     var(--accent-default); /* secondary: defaults to the primary accent */
+    --accent-2-hover:       var(--accent-hover);
+    --accent-2-subtle:      var(--accent-subtle);
+    --accent-2-muted:       var(--accent-muted);
+    --accent-2-fg:          var(--accent-fg);
+
     /* Status (pills, badges) — each fg meets 4.5:1 on its bg */
     --status-success-fg:    var(--color-green-800);  /* 6.5:1 */
     --status-success-bg:    var(--color-green-100);
@@ -217,6 +225,14 @@
       --accent-muted:         rgb(120 60 0 / 0.25);
       --accent-fg:            var(--color-amber-400); /* accessible amber for text/fg: 8:1 on dark ✓ */
 
+      /* Secondary accent: eyebrows, badges, highlights and decoration. Links, buttons,
+         focus rings and active states stay on the primary accent. */
+      --accent-2-default:     var(--accent-default); /* secondary: defaults to the primary accent */
+      --accent-2-hover:       var(--accent-hover);
+      --accent-2-subtle:      var(--accent-subtle);
+      --accent-2-muted:       var(--accent-muted);
+      --accent-2-fg:          var(--accent-fg);
+
       --status-success-fg:    var(--color-green-400);
       --status-success-bg:    color-mix(in srgb, var(--color-green-600) 15%, transparent);
       --status-warning-fg:    var(--color-amber-300);
@@ -264,6 +280,14 @@
     --accent-subtle:        rgb(120 60 0 / 0.15);
     --accent-muted:         rgb(120 60 0 / 0.25);
     --accent-fg:            var(--color-amber-400); /* accessible amber for text/fg: 8:1 on dark ✓ */
+
+    /* Secondary accent: eyebrows, badges, highlights and decoration. Links, buttons,
+       focus rings and active states stay on the primary accent. */
+    --accent-2-default:     var(--accent-default); /* secondary: defaults to the primary accent */
+    --accent-2-hover:       var(--accent-hover);
+    --accent-2-subtle:      var(--accent-subtle);
+    --accent-2-muted:       var(--accent-muted);
+    --accent-2-fg:          var(--accent-fg);
 
     --status-success-fg:    var(--color-green-400);
     --status-success-bg:    color-mix(in srgb, var(--color-green-600) 15%, transparent);
