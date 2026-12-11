@@ -6,7 +6,9 @@
 // WCAG 2.1 AA, so --accent-fg (text, links, button backgrounds, focus rings) and
 // --accent-hover (button hover, badge text) always meet 4.5:1 against the surfaces
 // and button text they're used with. When the brand colour itself can't, it's kept
-// for --accent-default, which the conventions reserve for decoration.
+// for --accent-default, which the conventions reserve for decoration. An optional
+// secondary colour fills --accent-2-* the same way, without the button checks: the
+// conventions keep it off links and buttons.
 //
 // Fonts: sets the font tokens and builds the Google Fonts <link>.
 //
@@ -132,6 +134,32 @@ export const TEXT_ON_ACCENT = { light: '#ffffff', dark: '#0d0d0d' };
 export const MIN_TEXT_CONTRAST = 4.5;
 const MUTED_ALPHA_DARK = 0.25, SUBTLE_ALPHA_DARK = 0.15;
 
+/**
+ * Which accent a colour is for. The primary (--accent-*) is used for links, buttons, focus rings
+ * and active states, so it must also carry button text. The secondary (--accent-2-*) is for
+ * eyebrows, labels, highlights and decoration and never goes on a button, so it only has to
+ * work as text and as badge text on its own tint. It has no focus ring.
+ */
+export type AccentRole = 'primary' | 'secondary';
+
+const ROLES = {
+  primary: {
+    token: 'accent', scale: 'brand', label: 'brand colour', textUse: 'text, links and accent buttons',
+    names: ['accent-default', 'accent-hover', 'accent-subtle', 'accent-muted', 'accent-fg', 'focus-ring'],
+  },
+  secondary: {
+    token: 'accent-2', scale: 'brand-2', label: 'secondary colour', textUse: 'eyebrows, labels and badge text',
+    names: ['accent-2-default', 'accent-2-hover', 'accent-2-subtle', 'accent-2-muted', 'accent-2-fg'],
+  },
+} as const;
+
+export interface ContrastCheck {
+  name: string;
+  ratio: number;
+  /** What the check protects: text on surfaces, text on a button, or badge text on the muted tint */
+  kind: 'text' | 'button' | 'badge';
+}
+
 export interface ModeTokens {
   default: string;   // decorative
   hover: string;
@@ -139,93 +167,95 @@ export interface ModeTokens {
   muted: string;
   fg: string;
   focusRing: string;
-  /** CSS values to write (with var() references to the brand primitives) */
-  css: Record<'accent-default' | 'accent-hover' | 'accent-subtle' | 'accent-muted' | 'accent-fg' | 'focus-ring', string>;
+  /** CSS values to write, by token name without the leading -- (with var() references to the scale) */
+  css: Record<string, string>;
   /** Worst-case contrast of each requirement, for the report and the tests */
-  checks: { name: string; ratio: number }[];
+  checks: ContrastCheck[];
 }
 
 export interface BrandTokens {
+  role: AccentRole;
   scale: BrandScale;
   light: ModeTokens;
   dark: ModeTokens;
   notes: string[];
 }
 
-const ref = (step: Step) => `var(--color-brand-${step})`;
 const minContrast = (fg: string | RGB, bgs: (string | RGB)[]) => Math.min(...bgs.map((b) => contrast(fg, b)));
 const rgbList = (hex: string) => parseHex(hex).map((v) => Math.round(v * 255)).join(' ');
 /** Rounded down, so a ratio is never overstated (4.49 shows as 4.4, not 4.5) */
 export const formatRatio = (r: number) => `${Math.floor(r * 10) / 10}:1`;
 
-export function brandTokens(input: string): BrandTokens {
+export function brandTokens(input: string, role: AccentRole = 'primary'): BrandTokens {
+  const { token, scale: scaleName, label, textUse } = ROLES[role];
+  const buttons = role === 'primary';
   const scale = buildScale(input);
   const { shades, brandStep } = scale;
   const at = (i: number) => shades[STEPS[i]];
+  const ref = (step: Step) => `var(--color-${scaleName}-${step})`;
   const brandIndex = STEPS.indexOf(brandStep);
   const notes: string[] = [];
 
-  // Light mode: text sits on every light surface, and buttons put white text on it.
+  // Light mode: text sits on every light surface, and (primary only) buttons put white text on it.
   const lightSurfaces = Object.values(SURFACES.light);
   const lightTextOk = (hex: string) =>
-    minContrast(hex, lightSurfaces) >= MIN_TEXT_CONTRAST && contrast(hex, TEXT_ON_ACCENT.light) >= MIN_TEXT_CONTRAST;
+    minContrast(hex, lightSurfaces) >= MIN_TEXT_CONTRAST && (!buttons || contrast(hex, TEXT_ON_ACCENT.light) >= MIN_TEXT_CONTRAST);
   let lightFgIndex = brandIndex;
   while (lightFgIndex < STEPS.length - 1 && !lightTextOk(at(lightFgIndex))) lightFgIndex++;
   const lightMuted = shades[100], lightSubtle = shades[50];
-  // Hover: darker than fg (two steps if possible), with white text on it and as badge text on muted.
+  // Hover: darker than fg (two steps if possible), as badge text on muted and (primary) behind white text.
   const lightHoverOk = (hex: string) =>
-    contrast(hex, TEXT_ON_ACCENT.light) >= MIN_TEXT_CONTRAST && contrast(hex, lightMuted) >= MIN_TEXT_CONTRAST;
+    (!buttons || contrast(hex, TEXT_ON_ACCENT.light) >= MIN_TEXT_CONTRAST) && contrast(hex, lightMuted) >= MIN_TEXT_CONTRAST;
   const lightHoverIndex = [lightFgIndex + 2, lightFgIndex + 1, lightFgIndex + 3, lightFgIndex - 1]
     .find((i) => i >= 0 && i < STEPS.length && i !== lightFgIndex && lightHoverOk(at(i))) ?? STEPS.length - 1;
 
-  // Dark mode: text sits on every dark surface, and buttons put near-black text on it.
+  // Dark mode: text sits on every dark surface, and (primary only) buttons put near-black text on it.
   const darkSurfaces = Object.values(SURFACES.dark);
   const darkTextOk = (hex: string) =>
-    minContrast(hex, darkSurfaces) >= MIN_TEXT_CONTRAST && contrast(hex, TEXT_ON_ACCENT.dark) >= MIN_TEXT_CONTRAST;
+    minContrast(hex, darkSurfaces) >= MIN_TEXT_CONTRAST && (!buttons || contrast(hex, TEXT_ON_ACCENT.dark) >= MIN_TEXT_CONTRAST);
   let darkFgIndex = brandIndex;
   while (darkFgIndex > 0 && !darkTextOk(at(darkFgIndex))) darkFgIndex--;
   // Dark tints are the 700 shade (or the brand, if darker) at low opacity, as the starter does.
   const tintHex = at(Math.max(STEPS.indexOf(700), brandIndex));
   const darkMutedOver = darkSurfaces.map((s) => composite(tintHex, MUTED_ALPHA_DARK, s));
   const darkHoverOk = (hex: string) =>
-    contrast(hex, TEXT_ON_ACCENT.dark) >= MIN_TEXT_CONTRAST && minContrast(hex, darkMutedOver) >= MIN_TEXT_CONTRAST;
+    (!buttons || contrast(hex, TEXT_ON_ACCENT.dark) >= MIN_TEXT_CONTRAST) && minContrast(hex, darkMutedOver) >= MIN_TEXT_CONTRAST;
   const darkHoverIndex = [darkFgIndex - 1, darkFgIndex - 2, darkFgIndex + 1]
     .find((i) => i >= 0 && i < STEPS.length && darkHoverOk(at(i))) ?? 0;
 
+  const css = (values: [string, string, string, string, string], focus: string): Record<string, string> => {
+    const out: Record<string, string> = {};
+    ['default', 'hover', 'subtle', 'muted', 'fg'].forEach((n, i) => { out[`${token}-${n}`] = values[i]; });
+    if (buttons) out['focus-ring'] = focus;
+    return out;
+  };
+
+  const lightFg = at(lightFgIndex), lightHover = at(lightHoverIndex);
   const light: ModeTokens = {
-    default: scale.brand, hover: at(lightHoverIndex), subtle: lightSubtle, muted: lightMuted, fg: at(lightFgIndex), focusRing: at(lightFgIndex),
-    css: {
-      'accent-default': ref(brandStep),
-      'accent-hover': ref(STEPS[lightHoverIndex]),
-      'accent-subtle': ref(50),
-      'accent-muted': ref(100),
-      'accent-fg': ref(STEPS[lightFgIndex]),
-      'focus-ring': ref(STEPS[lightFgIndex]),
-    },
+    default: scale.brand, hover: lightHover, subtle: lightSubtle, muted: lightMuted, fg: lightFg, focusRing: lightFg,
+    css: css([ref(brandStep), ref(STEPS[lightHoverIndex]), ref(50), ref(100), ref(STEPS[lightFgIndex])], ref(STEPS[lightFgIndex])),
     checks: [
-      { name: 'accent-fg as text on light surfaces', ratio: minContrast(at(lightFgIndex), lightSurfaces) },
-      { name: 'white button text on accent-fg', ratio: contrast(TEXT_ON_ACCENT.light, at(lightFgIndex)) },
-      { name: 'white button text on accent-hover', ratio: contrast(TEXT_ON_ACCENT.light, at(lightHoverIndex)) },
-      { name: 'accent-hover badge text on accent-muted', ratio: contrast(at(lightHoverIndex), lightMuted) },
+      { name: `${token}-fg as text on light surfaces`, ratio: minContrast(lightFg, lightSurfaces), kind: 'text' },
+      ...(buttons ? [
+        { name: 'white button text on accent-fg', ratio: contrast(TEXT_ON_ACCENT.light, lightFg), kind: 'button' as const },
+        { name: 'white button text on accent-hover', ratio: contrast(TEXT_ON_ACCENT.light, lightHover), kind: 'button' as const },
+      ] : []),
+      { name: `${token}-hover badge text on ${token}-muted`, ratio: contrast(lightHover, lightMuted), kind: 'badge' },
     ],
   };
 
-  const darkFg = at(darkFgIndex);
+  const darkFg = at(darkFgIndex), darkHover = at(darkHoverIndex);
+  const darkSubtle = `rgb(${rgbList(tintHex)} / ${SUBTLE_ALPHA_DARK})`, darkMuted = `rgb(${rgbList(tintHex)} / ${MUTED_ALPHA_DARK})`;
   const dark: ModeTokens = {
-    default: darkFg, hover: at(darkHoverIndex), subtle: `rgb(${rgbList(tintHex)} / ${SUBTLE_ALPHA_DARK})`, muted: `rgb(${rgbList(tintHex)} / ${MUTED_ALPHA_DARK})`, fg: darkFg, focusRing: darkFg,
-    css: {
-      'accent-default': ref(STEPS[darkFgIndex]),
-      'accent-hover': ref(STEPS[darkHoverIndex]),
-      'accent-subtle': `rgb(${rgbList(tintHex)} / ${SUBTLE_ALPHA_DARK})`,
-      'accent-muted': `rgb(${rgbList(tintHex)} / ${MUTED_ALPHA_DARK})`,
-      'accent-fg': ref(STEPS[darkFgIndex]),
-      'focus-ring': ref(STEPS[darkFgIndex]),
-    },
+    default: darkFg, hover: darkHover, subtle: darkSubtle, muted: darkMuted, fg: darkFg, focusRing: darkFg,
+    css: css([ref(STEPS[darkFgIndex]), ref(STEPS[darkHoverIndex]), darkSubtle, darkMuted, ref(STEPS[darkFgIndex])], ref(STEPS[darkFgIndex])),
     checks: [
-      { name: 'accent-fg as text on dark surfaces', ratio: minContrast(darkFg, darkSurfaces) },
-      { name: 'dark button text on accent-fg', ratio: contrast(TEXT_ON_ACCENT.dark, darkFg) },
-      { name: 'dark button text on accent-hover', ratio: contrast(TEXT_ON_ACCENT.dark, at(darkHoverIndex)) },
-      { name: 'accent-hover badge text on accent-muted', ratio: minContrast(at(darkHoverIndex), darkMutedOver) },
+      { name: `${token}-fg as text on dark surfaces`, ratio: minContrast(darkFg, darkSurfaces), kind: 'text' },
+      ...(buttons ? [
+        { name: 'dark button text on accent-fg', ratio: contrast(TEXT_ON_ACCENT.dark, darkFg), kind: 'button' as const },
+        { name: 'dark button text on accent-hover', ratio: contrast(TEXT_ON_ACCENT.dark, darkHover), kind: 'button' as const },
+      ] : []),
+      { name: `${token}-hover badge text on ${token}-muted`, ratio: minContrast(darkHover, darkMutedOver), kind: 'badge' },
     ],
   };
 
@@ -233,83 +263,112 @@ export function brandTokens(input: string): BrandTokens {
   for (const [mode, tokens] of [['light', light], ['dark', dark]] as const) {
     const failing = tokens.checks.filter((c) => c.ratio < MIN_TEXT_CONTRAST);
     if (failing.length) {
-      throw new Error(`Couldn't find ${mode}-mode accent shades for ${scale.brand} that meet ${MIN_TEXT_CONTRAST}:1 (${failing.map((c) => `${c.name}: ${formatRatio(c.ratio)}`).join('; ')}). Try a more saturated or darker brand colour.`);
+      throw new Error(`Couldn't find ${mode}-mode ${role === 'primary' ? 'accent' : 'secondary accent'} shades for ${scale.brand} that meet ${MIN_TEXT_CONTRAST}:1 (${failing.map((c) => `${c.name}: ${formatRatio(c.ratio)}`).join('; ')}). Try a more saturated or darker ${label}.`);
     }
   }
 
-  // Explain where the brand colour itself ends up.
+  // Explain where the colour itself ends up.
   const brandOnLight = minContrast(scale.brand, lightSurfaces);
   if (light.fg !== scale.brand) {
-    notes.push(`In light mode, ${scale.brand} has only ${formatRatio(brandOnLight)} against the page, so text, links and accent buttons use the deeper ${light.fg} (${formatRatio(light.checks[0].ratio)}). ${scale.brand} itself is used for decorative accents: borders, bars and highlights.`);
+    notes.push(`In light mode, ${scale.brand} has only ${formatRatio(brandOnLight)} against the page, so ${textUse} use the deeper ${light.fg} (${formatRatio(light.checks[0].ratio)}). ${scale.brand} itself is used for decorative accents: borders, bars and highlights.`);
   } else {
-    notes.push(`In light mode, ${scale.brand} is used as is for text, links and accent buttons (${formatRatio(brandOnLight)} against the page).`);
+    notes.push(`In light mode, ${scale.brand} is used as is for ${textUse} (${formatRatio(brandOnLight)} against the page).`);
   }
   if (dark.fg !== scale.brand) {
-    notes.push(`In dark mode, text, links and accent buttons use the lighter ${dark.fg} (${formatRatio(dark.checks[0].ratio)} against dark surfaces), so they stay readable.`);
+    notes.push(`In dark mode, ${textUse} use the lighter ${dark.fg} (${formatRatio(dark.checks[0].ratio)} against dark surfaces), so they stay readable.`);
   } else {
     notes.push(`In dark mode, ${scale.brand} is used as is (${formatRatio(dark.checks[0].ratio)} against dark surfaces).`);
   }
   if (toOklch(parseHex(scale.brand)).c < 0.03) {
-    notes.push(`${scale.brand} is nearly grey, so accents will read as grey rather than as a colour.`);
+    notes.push(`${scale.brand} is nearly grey, so ${role === 'primary' ? 'accents' : 'secondary accents'} will read as grey rather than as a colour.`);
   }
-  return { scale, light, dark, notes };
+  return { role, scale, light, dark, notes };
+}
+
+/** The starter's own accent, used when there's a secondary colour but no brand colour */
+export const STARTER_ACCENT = '#d97706';
+
+/**
+ * A note when a secondary colour is too close to the primary to read as a second colour
+ * (distance in OKLab, where about 0.1 is a clearly different colour).
+ */
+export function secondaryCloseness(primary: string, secondary: string): string | null {
+  const lab = (hex: string) => { const { l, c, h } = toOklch(parseHex(hex)); return [l, c * Math.cos(h), c * Math.sin(h)]; };
+  const [a, b] = [lab(primary), lab(secondary)];
+  const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  return distance < 0.08
+    ? `${toHex(parseHex(secondary))} is very close to the primary accent ${toHex(parseHex(primary))}, so it won't read as a second colour. Pick a different hue, or leave the secondary out.`
+    : null;
 }
 
 // ── Writing the tokens ────────────────────────────────────────────────────────
 
 const pad = (name: string, width = 22) => `${name}:`.padEnd(width);
 
-/** The --color-brand-* primitives, as lines for :root */
+/** The scale's primitives (--color-brand-* or --color-brand-2-*), as lines for :root */
 export function brandPrimitivesCss(tokens: BrandTokens, indent = '    '): string {
+  const { scale: name } = ROLES[tokens.role];
+  const what = tokens.role === 'primary' ? 'Brand' : 'Secondary brand colour';
   return [
-    `${indent}/* Brand: generated from ${tokens.scale.brand} by brand_tokens (the exact colour is --color-brand-${tokens.scale.brandStep}) */`,
-    ...STEPS.map((s) => `${indent}${pad(`--color-brand-${s}`)}${tokens.scale.shades[s]};`),
+    `${indent}/* ${what}: generated from ${tokens.scale.brand} by brand_tokens (the exact colour is --color-${name}-${tokens.scale.brandStep}) */`,
+    ...STEPS.map((s) => `${indent}${pad(`--color-${name}-${s}`)}${tokens.scale.shades[s]};`),
   ].join('\n');
 }
 
-const ACCENT_NAMES = ['accent-default', 'accent-hover', 'accent-subtle', 'accent-muted', 'accent-fg', 'focus-ring'] as const;
+const lowest = (mode: ModeTokens, ...kinds: ContrastCheck['kind'][]) =>
+  formatRatio(Math.min(...mode.checks.filter((c) => kinds.includes(c.kind)).map((c) => c.ratio)));
 
-function accentComment(name: (typeof ACCENT_NAMES)[number], mode: ModeTokens, which: 'light' | 'dark'): string {
-  const surfaces = which === 'light' ? 'light' : 'dark';
-  switch (name) {
-    case 'accent-default': return ' /* decorative only: borders, bars, highlights */';
-    case 'accent-fg': return ` /* text and buttons: ≥${formatRatio(mode.checks[0].ratio)} on ${surfaces} surfaces ✓ */`;
-    case 'accent-hover': return ` /* button hover and badge text: ≥${formatRatio(Math.min(mode.checks[2].ratio, mode.checks[3].ratio))} ✓ */`;
-    case 'focus-ring': return ` /* ≥${formatRatio(mode.checks[0].ratio)} on ${surfaces} surfaces — meets WCAG 1.4.11 */`;
+function accentComment(name: string, mode: ModeTokens, which: 'light' | 'dark', role: AccentRole): string {
+  const suffix = name.replace(/^accent(-2)?-/, '');
+  if (name === 'focus-ring') return ` /* ≥${lowest(mode, 'text')} on ${which} surfaces — meets WCAG 1.4.11 */`;
+  switch (suffix) {
+    case 'default': return ' /* decorative only: borders, bars, highlights */';
+    case 'fg': return role === 'primary'
+      ? ` /* text and buttons: ≥${lowest(mode, 'text')} on ${which} surfaces ✓ */`
+      : ` /* eyebrows and labels: ≥${lowest(mode, 'text')} on ${which} surfaces ✓ */`;
+    case 'hover': return role === 'primary'
+      ? ` /* button hover and badge text: ≥${lowest(mode, 'button', 'badge')} ✓ */`
+      : ` /* badge text: ≥${lowest(mode, 'badge')} ✓ */`;
     default: return '';
   }
 }
 
-/** The accent and focus lines for one mode, e.g. for the assistant to paste */
+/** The accent lines for one mode, e.g. for the assistant to paste */
 export function accentLinesCss(tokens: BrandTokens, which: 'light' | 'dark', indent = '    '): string {
   const mode = tokens[which];
-  return ACCENT_NAMES.map((n) => `${indent}${pad(`--${n}`, 24)}${mode.css[n]};${accentComment(n, mode, which)}`).join('\n');
+  return ROLES[tokens.role].names.map((n) => `${indent}${pad(`--${n}`, 24)}${mode.css[n]};${accentComment(n, mode, which, tokens.role)}`).join('\n');
 }
 
 /**
- * Applies a brand colour to the starter's css/tokens.css: adds the brand scale
- * after the colour primitives and points the accent and focus tokens at it in
- * light mode and in both dark-mode blocks. The amber scale stays, because
- * --status-warning-* uses it.
+ * Applies a brand or secondary colour to the starter's css/tokens.css: adds its scale after the
+ * colour primitives (after the brand scale, for a secondary) and points the accent tokens at it
+ * in light mode and in both dark-mode blocks. The amber scale stays, because --status-warning-*
+ * uses it. Apply the primary first when there are both.
  */
 export function applyBrandToTokensCss(css: string, tokens: BrandTokens): string {
-  if (/--color-brand-50\s*:/.test(css)) throw new Error('css/tokens.css already has a brand scale (--color-brand-*). Update those values instead.');
-  // Brand primitives go after the last colour primitive line in the first :root block.
+  const { scale: name, names } = ROLES[tokens.role];
+  if (new RegExp(`--color-${name}-50\\s*:`).test(css)) {
+    throw new Error(`css/tokens.css already has a ${tokens.role === 'primary' ? 'brand' : 'secondary colour'} scale (--color-${name}-*). Update those values instead.`);
+  }
+  // The scale goes after the last colour primitive line in the first :root block.
   const lastColour = [...css.matchAll(/^([ \t]*)--color-[\w-]+:[^\n]*\n/gm)].filter((m) => m.index! < css.indexOf('SEMANTIC TOKENS')).pop();
   if (!lastColour) throw new Error("Couldn't find the colour primitives in css/tokens.css.");
   const at = lastColour.index! + lastColour[0].length;
   let out = `${css.slice(0, at)}\n${brandPrimitivesCss(tokens, lastColour[1])}\n${css.slice(at)}`;
 
-  // Each accent and focus token appears three times: light, OS dark, [data-theme="dark"].
-  for (const name of ACCENT_NAMES) {
-    const re = new RegExp(`^([ \\t]*)--${name}:[^\\n]*$`, 'gm');
+  // Each accent token appears three times: light, OS dark, [data-theme="dark"].
+  for (const token of names) {
+    const re = new RegExp(`^([ \\t]*)--${token}:[^\\n]*$`, 'gm');
     let i = 0;
     const count = (out.match(re) ?? []).length;
-    if (count !== 3) throw new Error(`Expected --${name} three times in css/tokens.css (light, OS dark and [data-theme="dark"]), found ${count}.`);
+    if (count !== 3) {
+      const hint = tokens.role === 'secondary' && count === 0 ? ' This tokens.css predates the secondary accent: add the --accent-2-* lines after --accent-fg in each block first (see brand_tokens).' : '';
+      throw new Error(`Expected --${token} three times in css/tokens.css (light, OS dark and [data-theme="dark"]), found ${count}.${hint}`);
+    }
     out = out.replace(re, (_, indent: string) => {
       const which = i++ === 0 ? 'light' : 'dark';
       const mode = tokens[which];
-      return `${indent}${pad(`--${name}`, 24)}${mode.css[name]};${accentComment(name, mode, which)}`;
+      return `${indent}${pad(`--${token}`, 24)}${mode.css[token]};${accentComment(token, mode, which, tokens.role)}`;
     });
   }
   return out;
@@ -414,21 +473,38 @@ export function applyFontLink(html: string, plan: FontPlan): string {
 // ── Report for brand_tokens ───────────────────────────────────────────────────
 
 /** Step-by-step edits for an existing project, plus what was decided and why. */
-export function formatBrandInstructions(brand: BrandTokens | null, fonts: FontPlan | null): string {
+export function formatBrandInstructions(brand: BrandTokens | null, fonts: FontPlan | null, secondary: BrandTokens | null = null): string {
   const out: string[] = [];
   let n = 1;
-  if (brand) {
-    out.push(`Brand colour ${brand.scale.brand}`, ...brand.notes.map((note) => `- ${note}`), '');
+  const contrastLines = (tokens: BrandTokens) => {
     out.push('Contrast (WCAG 2.1 AA needs 4.5:1):');
     for (const mode of ['light', 'dark'] as const) {
-      for (const c of brand[mode].checks) out.push(`- ${mode}: ${c.name}: ${formatRatio(c.ratio)} ✓`);
+      for (const c of tokens[mode].checks) out.push(`- ${mode}: ${c.name}: ${formatRatio(c.ratio)} ✓`);
     }
+  };
+  if (brand) {
+    out.push(`Brand colour ${brand.scale.brand}`, ...brand.notes.map((note) => `- ${note}`), '');
+    contrastLines(brand);
     out.push('', `${n++}. In css/tokens.css, add the brand scale after the last colour primitive (--color-red-100) in :root. Keep the amber scale: --status-warning-* uses it.`, '',
       '```css', brandPrimitivesCss(brand), '```', '');
     out.push(`${n++}. In the light-mode block (:root, [data-theme="light"]), replace the accent and focus-ring lines with:`, '',
       '```css', accentLinesCss(brand, 'light'), '```', '');
     out.push(`${n++}. In BOTH dark-mode blocks (@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) … } and [data-theme="dark"]), replace the same lines with:`, '',
       '```css', accentLinesCss(brand, 'dark', '      '), '```', '');
+  }
+  if (secondary) {
+    const close = secondaryCloseness(brand?.scale.brand ?? STARTER_ACCENT, secondary.scale.brand);
+    out.push(`Secondary colour ${secondary.scale.brand}`,
+      '- Used for eyebrows, labels, highlights and decoration (--accent-2-*). Links, buttons, focus rings and active states stay on the primary accent.',
+      ...secondary.notes.map((note) => `- ${note}`), ...(close ? [`- ${close}`] : []), '');
+    contrastLines(secondary);
+    out.push('', '- If css/tokens.css has no --accent-2-* lines, the project predates the secondary accent and its components only use --accent-*. Add the lines below after --accent-fg in each block anyway; then see read_docs (page "tokens", "Primary and secondary accent") for which components to switch to them.', '');
+    out.push(`${n++}. In css/tokens.css, add the secondary scale after the last colour primitive in :root${brand ? ' (after the brand scale)' : ''}:`, '',
+      '```css', brandPrimitivesCss(secondary), '```', '');
+    out.push(`${n++}. In the light-mode block, replace the --accent-2-* lines with:`, '',
+      '```css', accentLinesCss(secondary, 'light'), '```', '');
+    out.push(`${n++}. In BOTH dark-mode blocks, replace the same lines with:`, '',
+      '```css', accentLinesCss(secondary, 'dark', '      '), '```', '');
   }
   if (fonts) {
     if (fonts.tokens.length) {

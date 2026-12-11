@@ -18,6 +18,9 @@ JavaScript is vanilla ES modules — no build step required for development.
 ```
 /
 ├── index.html                  # Home / component showcase
+├── favicon.ico                 # Icons: replace these three with your own
+├── favicon.svg
+├── apple-touch-icon.png        # 180×180, square corners (iOS rounds them)
 ├── pages/
 │   ├── landing.html            # Marketing landing page layout
 │   ├── article.html            # Long-form prose layout with TOC
@@ -97,8 +100,9 @@ Purpose-named tokens that reference primitives. **Always use these in components
 - `--text-*` — text colors (primary, secondary, tertiary, disabled, invert, on-accent)
 - `--border-*` — border colors (subtle, default, strong, invert)
 - `--accent-*` — accent/brand colors (default, hover, subtle, muted, **fg**)
+- `--accent-2-*` — secondary accent, the same five roles. Defaults to the primary accent (see below)
 - `--interactive-*` — interactive element colors
-- `--status-*` — status pill colours (success, warning, neutral; each `-fg` and `-bg`)
+- `--status-*` — status colours (success, warning, neutral, error; each `-fg` and `-bg`). Use `--status-error-fg` for form validation messages and invalid-field borders
 - `--shadow-*` — box shadows (sm, md, lg, xl)
 - `--focus-ring` — focus indicator color
 
@@ -109,10 +113,25 @@ These two tokens serve different purposes and must not be confused:
 | Token | Value (light) | Value (dark) | Contrast on bg | Use for |
 |-------|--------------|--------------|----------------|---------|
 | `--accent-default` | amber-500 (#d97706) | amber-400 (#f59e0b) | ~3:1 | Decorative only — borders, backgrounds, sparklines, checkmarks |
-| `--accent-fg` | amber-700 (#9a3412) | amber-400 (#f59e0b) | 7.25:1 / 8:1 | **Text and interactive foreground** — eyebrows, links, `.text-accent`, button backgrounds |
+| `--accent-fg` | amber-700 (#9a3412) | amber-400 (#f59e0b) | 7.25:1 / 8:1 | **Text and interactive foreground** — links, `.text-accent`, button backgrounds (eyebrows use `--accent-2-fg`) |
 
 **Rule:** Any time amber appears as text, an icon color, or a button background, use `--accent-fg`.
 Use `--accent-default` only when the amber is decorative and contrast against it is not required.
+
+#### Primary and secondary accent
+
+`--accent-2-*` is a second brand colour with the same five roles and the same contrast rules
+(`--accent-2-fg` for text, `--accent-2-default` for decoration only). Each one is set to its
+primary counterpart (`--accent-2-default: var(--accent-default)`), so a site with one brand colour
+looks the same. To add a second colour, give the `--accent-2-*` tokens their own values in all three
+theme blocks of `tokens.css`, keeping `--accent-2-fg` at 4.5:1 or more on every surface.
+
+| Primary accent (`--accent-*`): interactive | Secondary accent (`--accent-2-*`): emphasis and decoration |
+|---|---|
+| Links, `.btn--accent`, focus rings, active nav and TOC links, active filters, tag hover, reading progress, featured pricing card | Eyebrows (`.hero__eyebrow`, `.section__eyebrow`, `.page-header__eyebrow`, `.card__eyebrow`), the `blockquote` bar, the landing hero glow, sparkline bars, pricing ticks and badge, `.badge--secondary`, `.callout--secondary`, `.signup--secondary`, `.text-accent-2`, `.bg-accent-2` |
+
+**Rule:** anything a reader clicks, or that shows where they are, uses the primary accent. Use the
+secondary accent for labels, highlights and decoration. Don't use it for links or buttons.
 
 ### Tier 3 — Component tokens (when needed)
 Scoped tokens for complex components. Prefix with the component name:
@@ -280,7 +299,7 @@ import { Theme, Nav, debounce, delegate } from './js/main.js';
 ```
 
 - **`Theme`** — `.init()`, `.toggle()`, `.getActive()`, `.set('dark'|'light')`
-- **`Nav`** — `.init()` — active link highlighting, mobile toggle
+- **`Nav`** — `.init()` — active link highlighting, the menu toggle, and collapsing the links into the menu below 768px or whenever they don't fit on one row (adds `.site-nav--collapsed`)
 - **`debounce(fn, delay)`** — utility
 - **`delegate(selector, event, handler, root?)`** — event delegation utility
 
@@ -324,7 +343,7 @@ This codebase targets **WCAG 2.1 AA / Section 508** compliance.
 - Normal text (< 18pt regular / < 14pt bold): minimum **4.5:1** contrast ratio
 - Large text (≥ 18pt regular or ≥ 14pt bold): minimum **3:1**
 - Non-text UI elements (focus rings, icons, borders conveying information): minimum **3:1** (WCAG 1.4.11)
-- **Never use `--accent-default`** (amber-500, ~3:1 on white) for text or interactive foreground — use `--accent-fg` instead
+- **Never use `--accent-default`** (amber-500, ~3:1 on white) for text or interactive foreground — use `--accent-fg` instead. The same goes for `--accent-2-default`: use `--accent-2-fg`
 - `--focus-ring` is set to amber-700 in light mode (7.25:1) and amber-400 in dark mode (8:1)
 
 ### Reduced motion
@@ -367,6 +386,7 @@ Using only `[data-theme="dark"]` will miss users whose OS is dark but who haven'
 - Never remove `outline` from focused elements without providing an equivalent `focus-visible` style
 - Use `aria-label` on icon-only buttons
 - Use `aria-current="page"` on the active navigation link
+- A logo mark beside the visible site name is decorative: `aria-hidden="true"` on an SVG, `alt=""` on an image. A mark with no visible name (`.site-nav__logo--mark-only`) keeps the name in the link as `<span class="sr-only">`
 - Use semantic HTML elements: `<nav>`, `<main>`, `<article>`, `<aside>`, `<section>`, `<header>`, `<footer>`
 
 ---
@@ -400,7 +420,7 @@ Using only `[data-theme="dark"]` will miss users whose OS is dark but who haven'
 3. Add the page to the nav links in all pages (including `index.html`)
 4. Set `aria-current="page"` on the matching nav link (JS does this automatically)
 5. Include the theme-init inline script in `<head>` (copy from an existing page)
-6. Reference the correct relative path for `css/main.css` and `js/main.js`
+6. Reference the correct relative path for `css/main.css`, `js/main.js` and the three icon links (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`)
 
 ---
 

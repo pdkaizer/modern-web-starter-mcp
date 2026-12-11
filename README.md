@@ -17,9 +17,9 @@ How-to guide: [mcp.modern-web-starter.com](https://mcp.modern-web-starter.com).
 |------|--------------|
 | `read_docs` | Read the conventions (the starter's CLAUDE.md) or a docs page: layers, tokens, dark mode, container queries, logo and icons. |
 | `find_token` | Find the right token by purpose ("subtle border", "page background"), name ("space-4") or colour ("#9a3412"). Semantic tokens come first. |
-| `check_css` | Check CSS for rule violations: styles outside a layer, wrong layer, `!important`, hard-coded colours, colour primitives in components, `--accent-default` used for text, removed focus outlines, specificity hacks, dark-mode overrides that miss OS dark mode. |
-| `create_project` | Start a new site in an empty folder. Your assistant asks for the site's name and main nav items, and you get a home page plus a page for each item (basic, or a copy of the article, landing or sidebar layout) with the name, nav and footer filled in. The starter's showcase, demo layouts and component catalog go in `pages/examples/` for reference. Optionally applies a brand colour and fonts (see `brand_tokens`), puts your logo in the nav, and makes the favicon set from your icon or logo, or from your initials in the brand colour. Never overwrites. *(Local only.)* |
-| `brand_tokens` | Turn a brand colour and heading or body fonts into token edits for an existing project. Accent shades are picked by measuring contrast, so text, links and buttons meet WCAG AA in light and dark mode; if the brand colour is too light or dark for text, it's kept for decorative accents and the report says why. |
+| `check_css` | Check CSS for rule violations: styles outside a layer, wrong layer, `!important`, hard-coded colours, colour primitives in components, `--accent-default` or `--accent-2-default` used for text, the secondary accent on links, buttons or hover and focus states, removed focus outlines, specificity hacks, dark-mode overrides that miss OS dark mode. |
+| `create_project` | Start a new site in an empty folder. Your assistant asks for the site's name and main nav items, and you get a home page plus a page for each item (basic, or a copy of the article, landing or sidebar layout) with the name, nav and footer filled in. The starter's showcase, demo layouts and component catalog go in `pages/examples/` for reference. Optionally applies a brand colour, a secondary colour and fonts (see `brand_tokens`), puts your logo in the nav, and makes the favicon set from your icon or logo, or from your initials in the brand colour. Never overwrites. *(Local only.)* |
+| `brand_tokens` | Turn a brand colour, an optional secondary colour, and heading or body fonts into token edits for an existing project. Accent shades are picked by measuring contrast, so text, links and buttons meet WCAG AA in light and dark mode; if the brand colour is too light or dark for text, it's kept for decorative accents and the report says why. A secondary colour fills the `--accent-2-*` tokens, used for eyebrows, labels, highlights and decoration. |
 | `add_gallery` | Build a gallery page from your own images: copies them into `images/gallery/`, reads each one's size (phone photos taken sideways included), and links the page from your nav and footer. Your assistant drafts alt text for you to approve; images without it are refused. Never overwrites. *(Local only.)* |
 | `gallery_markup` | The gallery and lightbox HTML for images already in your site, with the same alt-text checks. |
 
@@ -103,7 +103,7 @@ For other clients, use `node` as the command and the same path as the argument.
 Ask your assistant things like:
 
 - "Create a new Modern Web Starter project in ~/Sites/my-portfolio." (it asks for your site's
-  name, nav items, and optionally a brand colour, fonts, a logo and an icon)
+  name, nav items, and optionally a brand colour, a secondary colour, fonts, a logo and an icon)
 - "Add a gallery page with the photos in ~/Pictures/trip." (it drafts alt text for you to approve)
 - "Which token should I use for a card's background?"
 - "Add a pricing-card component." (or use the `add-component` prompt)
