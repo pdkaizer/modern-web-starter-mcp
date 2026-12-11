@@ -14,6 +14,9 @@
 // Source folders default to siblings of this repo. Override with
 //   STARTER_DIR=/path/to/web-starter DOCS_DIR=/path/to/web-starter-docs
 //
+// Stops without writing anything if web-starter's AGENTS.md and CLAUDE.md differ after
+// their first three lines (see assistant-notes.mjs).
+//
 // Run after the starter or docs change:  npm run build:data
 // The output is committed, so installing the package never needs the source repos.
 // No dependencies: Node built-ins and git only.
@@ -25,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decode, htmlToMarkdown } from './docs-markdown.mjs';
+import { assistantNotesMismatch } from './assistant-notes.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const STARTER = resolve(process.env.STARTER_DIR ?? join(root, '..', 'web-starter'));
@@ -43,13 +47,25 @@ const git = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], { encodi
 const starterCommit = git(STARTER, 'rev-parse', '--short', 'HEAD');
 const docsCommit = git(DOCS, 'rev-parse', '--short', 'HEAD');
 
+// Read from git HEAD, not the working tree, so uncommitted edits never leak in.
+const show = (dir, path) => execFileSync('git', ['-C', dir, 'show', `HEAD:${path}`], { encoding: 'utf8' });
+
+// CLAUDE.md and AGENTS.md must say the same thing after their headers, or one set of
+// assistants gets out-of-date conventions. Checked before data/ is cleared, so a
+// mismatch leaves the old data in place.
+const notesMismatch = assistantNotesMismatch(show(STARTER, 'CLAUDE.md'), show(STARTER, 'AGENTS.md'));
+if (notesMismatch) {
+  console.error(`web-starter: AGENTS.md no longer matches CLAUDE.md after the first three lines. First difference, line ${notesMismatch.line}:`);
+  console.error(`  CLAUDE.md: ${notesMismatch.claude}`);
+  console.error(`  AGENTS.md: ${notesMismatch.agents}`);
+  console.error('Make the same change in both files in web-starter, commit, and run this again.');
+  process.exit(1);
+}
+
 rmSync(DATA, { recursive: true, force: true });
 mkdirSync(join(DATA, 'docs'), { recursive: true });
 
 // ── Conventions ───────────────────────────────────────────────────────────────
-// Read from git HEAD, not the working tree, so uncommitted edits never leak in.
-const show = (dir, path) => execFileSync('git', ['-C', dir, 'show', `HEAD:${path}`], { encoding: 'utf8' });
-
 writeFileSync(join(DATA, 'conventions.md'), show(STARTER, 'CLAUDE.md'));
 
 // ── Tokens ────────────────────────────────────────────────────────────────────
