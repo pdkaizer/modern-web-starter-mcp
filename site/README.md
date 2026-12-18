@@ -18,8 +18,9 @@ npx serve site
 
 ## Deploy
 
-Netlify deploys this folder as it is: base directory `site`, no build command, publish
-directory `site` (see `netlify.toml`).
+Netlify deploys this folder as it is, from the repo root (see `../netlify.toml`): publish
+directory `site`. The same project runs the hosted MCP server as a function at `/mcp`, so the
+build command compiles the server; the site itself has no build.
 
 When a tool or setup step changes in the MCP, update `pages/tools.html` or `pages/setup.html`
 in the same pull request.

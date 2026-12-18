@@ -135,12 +135,14 @@ src/
 │   └── data.ts           # Loads data/ and template/
 └── entry/
     ├── stdio.ts          # The npm package: stdio transport, fileAccess: true
-    └── http.ts           # Hosted version (mcp.modern-web-starter.com): planned, see the file
+    └── http.ts           # The hosted server: Streamable HTTP, fileAccess: false
 data/                     # Generated: conventions, tokens, docs
 template/                 # Generated: the starter, minus demo-site files and gallery images
 scripts/build-data.mjs    # Generates data/ and template/ from the source repos
 test/                     # End-to-end tests through a real MCP client, plus brand and gallery tests
 site/                     # The how-to site (mcp.modern-web-starter.com); not in the npm package
+netlify/functions/mcp.mjs # Runs http.ts as a Netlify Function at /mcp; not in the npm package
+netlify.toml              # Deploys the site and the function together
 ```
 
 **Rule for new tools:** return content instead of writing files, so the tool works in both the
@@ -167,11 +169,16 @@ Commit the regenerated files, so installing the package never needs the source r
 with `create_project`. When a tool or setup step changes, update `site/pages/tools.html` or
 `site/pages/setup.html` in the same pull request. See [`site/README.md`](site/README.md).
 
-### Moving to hosted later
+### The hosted server (not live yet)
 
-See [`src/entry/http.ts`](src/entry/http.ts): the same core served over Streamable HTTP from a
-Netlify Function at `mcp.modern-web-starter.com/mcp`, alongside the how-to site, with the
-local-only tools left out.
+[`src/entry/http.ts`](src/entry/http.ts) serves the same core over Streamable HTTP, statelessly,
+with the tools that touch the reader's disk left out. [`netlify/functions/mcp.mjs`](netlify/functions/mcp.mjs)
+runs it at `mcp.modern-web-starter.com/mcp`, in the same Netlify project as the how-to site, with
+a rate limit of 60 requests a minute per address. To try it locally:
+
+```bash
+netlify dev        # then connect a client to http://localhost:8888/mcp
+```
 
 ---
 

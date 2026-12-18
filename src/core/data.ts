@@ -1,12 +1,21 @@
 // Loads the generated data (see scripts/build-data.mjs). Paths are relative to
-// the package root, so this works from dist/ locally and in a hosted bundle,
-// as long as data/ and template/ ship alongside dist/.
+// the package root: the nearest folder above this file that holds
+// data/tokens.json. That's the package from dist/core/ locally, and the
+// function's root in the hosted bundle, where Netlify inlines this file into
+// netlify/functions/mcp.mjs and ships data/ beside it.
 
-import { readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+function findPackageRoot(from: string): string {
+  for (let dir = from; ; dir = dirname(dir)) {
+    if (existsSync(join(dir, 'data', 'tokens.json'))) return dir;
+    if (dirname(dir) === dir) throw new Error(`Can't find data/tokens.json above ${from}. Run npm run build:data.`);
+  }
+}
+
+export const PACKAGE_ROOT = findPackageRoot(dirname(fileURLToPath(import.meta.url)));
 export const DATA_DIR = join(PACKAGE_ROOT, 'data');
 export const TEMPLATE_DIR = join(PACKAGE_ROOT, 'template');
 
@@ -32,19 +41,32 @@ export interface DocPage {
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 
+/** The version in this package's package.json: the nearest one at or above the
+ *  package root that names this package. (`netlify dev` puts a stub
+ *  package.json beside the function, so the first one found isn't always ours.) */
+function packageVersion(): string {
+  for (let dir = PACKAGE_ROOT; ; dir = dirname(dir)) {
+    const file = join(dir, 'package.json');
+    if (existsSync(file)) {
+      const pkg = readJson<{ name?: string; version?: string }>(file);
+      if (pkg.name === 'modern-web-starter-mcp' && pkg.version) return pkg.version;
+    }
+    if (dirname(dir) === dir) return '0.0.0';
+  }
+}
+
 let cache: { tokens: Token[]; tokensSource: string; conventions: string; docs: DocPage[]; version: string } | null = null;
 
 export function loadData() {
   if (cache) return cache;
   const tokensFile = readJson<{ source: string; tokens: Token[] }>(join(DATA_DIR, 'tokens.json'));
   const docsIndex = readJson<{ pages: DocPage[] }>(join(DATA_DIR, 'docs', 'index.json'));
-  const pkg = readJson<{ version: string }>(join(PACKAGE_ROOT, 'package.json'));
   cache = {
     tokens: tokensFile.tokens,
     tokensSource: tokensFile.source,
     conventions: readFileSync(join(DATA_DIR, 'conventions.md'), 'utf8'),
     docs: docsIndex.pages,
-    version: pkg.version,
+    version: packageVersion(),
   };
   return cache;
 }
