@@ -2,6 +2,7 @@
 // helpers in icons.ts. Run with `npm test` (builds first).
 
 import { test } from 'node:test';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -218,4 +219,21 @@ test('create_project tells the assistant to ask about a logo and an icon', async
   assert.match(tool.description, /Ask too whether they have a logo file/);
   assert.ok(tool.inputSchema.properties.logo && tool.inputSchema.properties.favicon);
   assert.ok(!tool.inputSchema.required.includes('logo') && !tool.inputSchema.required.includes('favicon'));
+});
+
+test('the PNG icons draw the initials even on a machine with no system fonts', () => {
+  // The hosted server's machines have no fonts: the letters must come from assets/fonts/.
+  const { Resvg } = createRequire(import.meta.url)('@resvg/resvg-js');
+  const plain = new Resvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#2f6f4f"/></svg>',
+    { fitTo: { mode: 'width', value: 180 }, font: { loadSystemFonts: false } }).render().asPng();
+  process.env.MWS_NO_SYSTEM_FONTS = '1';
+  try {
+    const icons = iconsFromMonogram('Harbour & Pine', '#2f6f4f');
+    assert.ok(!Buffer.from(icons.appleTouch).equals(plain), 'apple-touch-icon.png is a plain square: the initials are missing');
+    assert.ok(icons.appleTouch.length > plain.length + 500, 'the letters add detail to the PNG');
+    // favicon.svg is drawn by browsers, so it keeps the system fonts.
+    assert.match(icons.svg, /font-family="system-ui/);
+  } finally {
+    delete process.env.MWS_NO_SYSTEM_FONTS;
+  }
 });

@@ -29,7 +29,8 @@
   "files": [
     "dist",
     "data",
-    "template"
+    "template",
+    "assets"
   ],
   "scripts": {
     "build:data": "node scripts/build-data.mjs",
