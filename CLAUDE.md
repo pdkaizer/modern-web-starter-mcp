@@ -5,8 +5,8 @@ Context for AI assistants working on this repo. See README.md for what the serve
 ## Architecture rule
 
 `src/core/` is transport-independent. `createServer({ fileAccess })` is the only thing entry
-points call. The local npm package passes `fileAccess: true`; the planned hosted server passes
-`false`.
+points call. The local npm package passes `fileAccess: true`; the hosted server
+(`src/entry/http.ts`, run by `netlify/functions/mcp.mjs`) passes `false`.
 
 - New tools **return content** (text, HTML, CSS) instead of writing files, so they work hosted.
 - Only tools that must read or write the reader's disk go inside `if (options.fileAccess)`.
@@ -19,6 +19,18 @@ points call. The local npm package passes `fileAccess: true`; the planned hosted
 web-starter and web-starter-docs repos at git `HEAD`. To change their content, change those repos
 and regenerate. `template/gitignore` is stored without its dot because npm drops `.gitignore`
 files; `create_project` renames it.
+
+## The hosted function
+
+Netlify inlines `dist/` into the function, so `src/core/data.ts` finds `data/` by looking upward
+for `data/tokens.json`, and reads the version from the nearest `package.json` named
+`modern-web-starter-mcp`. Keep those lookups if you move files. After changing `netlify.toml`, the
+function, or how `data.ts` finds files, check the real bundle:
+
+```bash
+netlify build --offline   # bundles to .netlify/functions/mcp.zip
+netlify dev               # serves the site and /mcp at localhost:8888
+```
 
 ## Before committing
 
