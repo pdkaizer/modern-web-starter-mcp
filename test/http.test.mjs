@@ -26,7 +26,7 @@ const text = (result) => result.content.map((c) => c.text).join('\n');
 test('hosted: a client connects and lists the tools without the file tools', async () => {
   const client = await connect();
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['brand_tokens', 'check_css', 'find_token', 'gallery_markup', 'read_docs']);
+  assert.deepEqual(names, ['brand_tokens', 'check_css', 'find_token', 'gallery_markup', 'get_starter', 'read_docs']);
   assert.equal(client.getServerVersion().name, 'modern-web-starter');
   assert.equal(client.getServerVersion().version, JSON.parse(readFileSync('package.json', 'utf8')).version);
   await client.close();

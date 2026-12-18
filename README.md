@@ -19,6 +19,7 @@ How-to guide: [mcp.modern-web-starter.com](https://mcp.modern-web-starter.com).
 | `find_token` | Find the right token by purpose ("subtle border", "page background"), name ("space-4") or colour ("#9a3412"). Semantic tokens come first. |
 | `check_css` | Check CSS for rule violations: styles outside a layer, wrong layer, `!important`, hard-coded colours, colour primitives in components, `--accent-default` or `--accent-2-default` used for text, the secondary accent on links, buttons or hover and focus states, removed focus outlines, specificity hacks, dark-mode overrides that miss OS dark mode. |
 | `create_project` | Start a new site in an empty folder. Your assistant asks for the site's name and main nav items, and you get a home page plus a page for each item (basic, or a copy of the article, landing or sidebar layout) with the name, nav and footer filled in. The starter's showcase, demo layouts and component catalog go in `pages/examples/` for reference. Optionally applies a brand colour, a secondary colour and fonts (see `brand_tokens`), puts your logo in the nav, and makes the favicon set from your icon or logo, or from your initials in the brand colour. Never overwrites. *(Local only.)* |
+| `get_starter` | The same new site as `create_project`, from the same questions, as a download link: a zip built to order, with the commands to unpack it. No logo or icon files, since the hosted server can't read your computer; the favicon set is your initials in your brand colour. *(Hosted only.)* |
 | `brand_tokens` | Turn a brand colour, an optional secondary colour, and heading or body fonts into token edits for an existing project. Accent shades are picked by measuring contrast, so text, links and buttons meet WCAG AA in light and dark mode; if the brand colour is too light or dark for text, it's kept for decorative accents and the report says why. A secondary colour fills the `--accent-2-*` tokens, used for eyebrows, labels, highlights and decoration. |
 | `add_gallery` | Build a gallery page from your own images: copies them into `images/gallery/`, reads each one's size (phone photos taken sideways included), and links the page from your nav and footer. Your assistant drafts alt text for you to approve; images without it are refused. Never overwrites. *(Local only.)* |
 | `gallery_markup` | The gallery and lightbox HTML for images already in your site, with the same alt-text checks. |
@@ -130,7 +131,11 @@ src/
 │   ├── site-setup.ts     # Turns the template into the reader's site (pure)
 │   ├── brand.ts          # Brand scale, contrast-checked accents, fonts (pure)
 │   ├── gallery.ts        # Image sizes, alt-text checks, gallery markup (pure)
+│   ├── project-files.ts  # Builds a new project's files in memory from the template
 │   ├── create-project.ts # Local only: writes a new project to disk
+│   ├── starter.ts        # Hosted only: get_starter's link, and the zip it downloads
+│   ├── zip.ts            # A minimal zip writer (pure)
+│   ├── schemas.ts        # Input schemas shared by tools and /starter.zip
 │   ├── add-gallery.ts    # Local only: copies images, writes a gallery page
 │   └── data.ts           # Loads data/ and template/
 └── entry/
@@ -142,6 +147,7 @@ scripts/build-data.mjs    # Generates data/ and template/ from the source repos
 test/                     # End-to-end tests through a real MCP client, plus brand and gallery tests
 site/                     # The how-to site (mcp.modern-web-starter.com); not in the npm package
 netlify/functions/mcp.mjs # Runs http.ts as a Netlify Function at /mcp; not in the npm package
+netlify/functions/starter.mjs # Serves /starter.zip, the downloads get_starter links to
 netlify.toml              # Deploys the site and the function together
 ```
 
@@ -174,7 +180,9 @@ with `create_project`. When a tool or setup step changes, update `site/pages/too
 [`src/entry/http.ts`](src/entry/http.ts) serves the same core over Streamable HTTP, statelessly,
 with the tools that touch the reader's disk left out. [`netlify/functions/mcp.mjs`](netlify/functions/mcp.mjs)
 runs it at `mcp.modern-web-starter.com/mcp`, in the same Netlify project as the how-to site, with
-a rate limit of 60 requests a minute per address. To try it locally:
+a rate limit of 60 requests a minute per address. Instead of `create_project` it has `get_starter`,
+whose links go to [`netlify/functions/starter.mjs`](netlify/functions/starter.mjs): it builds the
+project from the details in the link and sends it as a zip (10 a minute per address). To try it locally:
 
 ```bash
 netlify dev        # then connect a client to http://localhost:8888/mcp

@@ -1,6 +1,7 @@
 # One Netlify project serves both parts of mcp.modern-web-starter.com:
 #   - the how-to site: plain HTML and CSS in site/, published as is
 #   - the hosted MCP server at /mcp: netlify/functions/mcp.mjs
+#   - the project downloads get_starter links to: netlify/functions/starter.mjs
 # Netlify project settings: base directory is the repo root (blank).
 
 [build]
@@ -9,6 +10,7 @@
 
 [functions]
   directory = "netlify/functions"
-  # The server reads its generated data at run time (src/core/data.ts), and
-  # its version from package.json.
-  included_files = ["data/**", "package.json"]
+  # Read at run time: the generated data and the version (src/core/data.ts),
+  # the template /starter.zip builds from (src/core/project-files.ts), and
+  # resvg, loaded on demand to draw the initials icon (src/core/icons.ts).
+  included_files = ["data/**", "template/**", "package.json", "node_modules/@resvg/**"]

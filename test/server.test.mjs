@@ -29,7 +29,7 @@ test('local server has all tools; hosted server has no file tools', async () => 
   const hosted = await connect({ fileAccess: false });
   const names = async (c) => (await c.listTools()).tools.map((t) => t.name).sort();
   assert.deepEqual(await names(local), ['add_gallery', 'brand_tokens', 'check_css', 'create_project', 'find_token', 'gallery_markup', 'read_docs']);
-  assert.deepEqual(await names(hosted), ['brand_tokens', 'check_css', 'find_token', 'gallery_markup', 'read_docs']);
+  assert.deepEqual(await names(hosted), ['brand_tokens', 'check_css', 'find_token', 'gallery_markup', 'get_starter', 'read_docs']);
 });
 
 test('resources: conventions, tokens and every docs page', async () => {
