@@ -100,11 +100,11 @@
 
     <section class="section" aria-labelledby="install-title">
       <div class="container--narrow prose">
-        <h2 id="install-title">Install</h2>
+        <h2 id="install-title">Connect</h2>
         <p>In Claude Code, run:</p>
-        <pre><code>claude mcp add modern-web-starter -- npx -y modern-web-starter-mcp</code></pre>
-        <p>Then ask: <em>“Create a new Modern Web Starter project in ~/Sites/my-site.”</em> Your assistant asks for your site's name and main pages, and offers to apply a brand colour and fonts.</p>
-        <p>Using Claude Desktop, Cursor, VS Code or another client? See <a href="pages/setup.html">Setup</a>. You need Node.js 20 or later.</p>
+        <pre><code>claude mcp add --transport http modern-web-starter https://mcp.modern-web-starter.com/mcp</code></pre>
+        <p>Then ask: <em>“Start a new Modern Web Starter site.”</em> Your assistant asks for your site's name and main pages, and offers to apply a brand colour and fonts.</p>
+        <p>Using Claude Desktop, claude.ai, Cursor, VS Code or another client, or want to install it on your own computer? See <a href="pages/setup.html">Setup</a>.</p>
       </div>
     </section>
 
@@ -163,8 +163,8 @@
     <section class="section" aria-labelledby="private-title">
       <div class="container--narrow prose">
         <h2 id="private-title">Private by default</h2>
-        <p>The server runs on your own computer. It has no account, no analytics, and sends your files, prompts and code nowhere.</p>
-        <p>Only two tools write files, and only where you say: <code>create_project</code> into an empty folder, and <code>add_gallery</code> into your project. Neither overwrites anything.</p>
+        <p>There's no account and no analytics. Your assistant only sends the server what a tool needs, such as CSS to check, a colour or your site's name, and the server stores none of it. Netlify, which hosts it, keeps standard request logs.</p>
+        <p>For nothing to leave your computer, <a href="pages/setup.html#install">install it locally</a>. Then only two tools write files, and only where you say: <code>create_project</code> into an empty folder, and <code>add_gallery</code> into your project. Neither overwrites anything.</p>
         <p>The sites it makes are yours too: no tracking, and no credit line in the footer. They stay under the starter's own <a href="https://osaasy.dev">O'Saasy License</a>.</p>
       </div>
     </section>
