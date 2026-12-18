@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Setup — Modern Web Starter MCP</title>
-  <meta name="description" content="Add the Modern Web Starter MCP to Claude Code, Claude Desktop, Cursor or VS Code.">
+  <meta name="description" content="Connect the Modern Web Starter MCP by URL, or install it locally, in Claude Code, Claude Desktop, claude.ai, Cursor or VS Code.">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mcp.modern-web-starter.com/pages/setup.html">
   <meta property="og:title" content="Setup — Modern Web Starter MCP">
-  <meta property="og:description" content="Add the Modern Web Starter MCP to Claude Code, Claude Desktop, Cursor or VS Code.">
+  <meta property="og:description" content="Connect the Modern Web Starter MCP by URL, or install it locally, in Claude Code, Claude Desktop, claude.ai, Cursor or VS Code.">
   <meta property="og:image" content="https://mcp.modern-web-starter.com/images/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -80,21 +80,75 @@
     <div class="page-header">
       <div class="container--narrow">
         <h1 class="page-header__title">Setup</h1>
-        <p class="page-header__lead">Add the server to your AI assistant. It takes a minute, and it runs on your own computer.</p>
+        <p class="page-header__lead">Add the server to your AI assistant. Connect by URL in a minute, or install it on your own computer.</p>
       </div>
     </div>
 
     <section class="section">
       <div class="container--narrow prose">
-        <h2 id="requirements">Before you start</h2>
+        <h2 id="choose">Which to use</h2>
+        <p><strong>Connect by URL</strong> to get going: nothing to install, and it's always the latest version. <strong>Install locally</strong> if you want your assistant to put your logo, icon and photos into the site for you, or if nothing should leave your computer.</p>
+        <div class="data-table-wrapper" role="region" aria-labelledby="choose-caption" tabindex="0">
+          <table class="data-table">
+            <caption id="choose-caption" class="sr-only">Connect by URL compared with installing locally</caption>
+            <thead>
+              <tr><td></td><th scope="col">Connect by URL</th><th scope="col">Install locally</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Needs</th><td>Nothing</td><td>Node.js 20 or later</td></tr>
+              <tr><th scope="row">Start a site</th><td><a href="tools.html#get-starter"><code>get_starter</code></a>: a download with your pages, brand colours and fonts</td><td><a href="tools.html#create-project"><code>create_project</code></a>: the same, written straight into a folder, with your logo and icon</td></tr>
+              <tr><th scope="row">Gallery from your photos</th><td><a href="tools.html#gallery-markup"><code>gallery_markup</code></a>, for images already in your site</td><td><a href="tools.html#add-gallery"><code>add_gallery</code></a> copies them in, or <code>gallery_markup</code></td></tr>
+              <tr><th scope="row">Everything else</th><td colspan="2">The same: brand tokens, the CSS checker, token search, the docs and the <code>add-component</code> prompt</td></tr>
+              <tr><th scope="row">Your data</th><td>What a tool needs (CSS to check, a colour, your site's name) goes to the server, which stores none of it</td><td>Stays on your computer</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>You can switch later: your site doesn't depend on which one made it.</p>
+
+        <h2 id="connect">Connect by URL</h2>
+        <p>The server's address is:</p>
+        <pre><code>https://mcp.modern-web-starter.com/mcp</code></pre>
+
+        <h3 id="connect-claude-code">Claude Code</h3>
+        <pre><code>claude mcp add --transport http modern-web-starter https://mcp.modern-web-starter.com/mcp</code></pre>
+        <p>To check, run <code>/mcp</code> in Claude Code: <code>modern-web-starter</code> should be listed as connected.</p>
+
+        <h3 id="connect-claude-apps">Claude Desktop and claude.ai</h3>
+        <p>Open Settings → Connectors → Add custom connector. Name it <code>Modern Web Starter</code> and paste the address above. It then works in both. On the Free plan you can add one custom connector.</p>
+
+        <h3 id="connect-cursor">Cursor</h3>
+        <p>Add this to <code>.cursor/mcp.json</code> in your project, or to <code>~/.cursor/mcp.json</code> for all your projects:</p>
+        <pre><code>{
+  "mcpServers": {
+    "modern-web-starter": {
+      "url": "https://mcp.modern-web-starter.com/mcp"
+    }
+  }
+}</code></pre>
+
+        <h3 id="connect-vs-code">VS Code</h3>
+        <p>Add this to <code>.vscode/mcp.json</code> in your project:</p>
+        <pre><code>{
+  "servers": {
+    "modern-web-starter": {
+      "type": "http",
+      "url": "https://mcp.modern-web-starter.com/mcp"
+    }
+  }
+}</code></pre>
+
+        <h3 id="connect-other">Other clients</h3>
+        <p>Any client that connects to remote MCP servers over Streamable HTTP works: give it the address above. There's no sign-in.</p>
+
+        <h2 id="install">Install locally</h2>
         <p>You need <a href="https://nodejs.org">Node.js</a> 20 or later. To check, run <code>node --version</code> in a terminal. Your client starts the server with <code>npx</code>, which comes with Node, so there's nothing else to install.</p>
 
-        <h2 id="claude-code">Claude Code</h2>
+        <h3 id="claude-code">Claude Code</h3>
         <p>Run this in a terminal:</p>
         <pre><code>claude mcp add modern-web-starter -- npx -y modern-web-starter-mcp</code></pre>
         <p>To check, run <code>/mcp</code> in Claude Code: <code>modern-web-starter</code> should be listed as connected.</p>
 
-        <h2 id="claude-desktop">Claude Desktop</h2>
+        <h3 id="claude-desktop">Claude Desktop</h3>
         <p>Open Settings → Developer → Edit Config, and add this to <code>claude_desktop_config.json</code>:</p>
         <pre><code>{
   "mcpServers": {
@@ -106,7 +160,7 @@
 }</code></pre>
         <p>If the file already has an <code>"mcpServers"</code> section, add the <code>"modern-web-starter"</code> entry inside it. Then restart Claude Desktop.</p>
 
-        <h2 id="cursor">Cursor</h2>
+        <h3 id="cursor">Cursor</h3>
         <p>Add this to <code>.cursor/mcp.json</code> in your project, or to <code>~/.cursor/mcp.json</code> for all your projects:</p>
         <pre><code>{
   "mcpServers": {
@@ -117,7 +171,7 @@
   }
 }</code></pre>
 
-        <h2 id="vs-code">VS Code</h2>
+        <h3 id="vs-code">VS Code</h3>
         <p>Add this to <code>.vscode/mcp.json</code> in your project:</p>
         <pre><code>{
   "servers": {
@@ -129,20 +183,20 @@
   }
 }</code></pre>
 
-        <h2 id="other-clients">Other clients</h2>
+        <h3 id="other-clients">Other clients</h3>
         <p>Any client that supports MCP servers over stdio works. Use <code>npx</code> as the command, with the arguments <code>-y modern-web-starter-mcp</code>.</p>
+
+        <h3 id="updating">Updating</h3>
+        <p>To always use the newest release, change <code>modern-web-starter-mcp</code> to <code>modern-web-starter-mcp@latest</code> in the command or arguments above. Connected by URL, you always have the latest.</p>
 
         <h2 id="try-it">Try it</h2>
         <p>Ask your assistant:</p>
         <ul>
-          <li>“Create a new Modern Web Starter project in ~/Sites/my-portfolio.”</li>
+          <li>“Start a new Modern Web Starter site called Northside Pottery.”</li>
           <li>“Which token should I use for a card's background?”</li>
           <li>“Add a pricing-card component.”</li>
         </ul>
-        <p>See <a href="tools.html">Tools</a> for everything it can do.</p>
-
-        <h2 id="updating">Updating</h2>
-        <p>To always use the newest release, change <code>modern-web-starter-mcp</code> to <code>modern-web-starter-mcp@latest</code> in the command or arguments above. The <a href="https://github.com/pdkaizer/modern-web-starter-mcp">source and issues are on GitHub</a>.</p>
+        <p>See <a href="tools.html">Tools</a> for everything it can do. The <a href="https://github.com/pdkaizer/modern-web-starter-mcp">source and issues are on GitHub</a>.</p>
       </div>
     </section>
 

@@ -34,15 +34,33 @@ the assistant to run `check_css` before showing you the result.
 
 ## Setup
 
+Connect by URL (nothing to install), or install locally for `create_project` and `add_gallery`,
+which put your logo, icon and photos straight into your site. [Setup on the
+how-to site](https://mcp.modern-web-starter.com/pages/setup.html) compares the two.
+
+### Connect by URL
+
+The address is `https://mcp.modern-web-starter.com/mcp`. No sign-in.
+
+- **Claude Code:** `claude mcp add --transport http modern-web-starter https://mcp.modern-web-starter.com/mcp`
+- **Claude Desktop and claude.ai:** Settings → Connectors → Add custom connector, with the address above.
+- **Cursor:** in `.cursor/mcp.json`, `{ "mcpServers": { "modern-web-starter": { "url": "https://mcp.modern-web-starter.com/mcp" } } }`
+- **VS Code:** in `.vscode/mcp.json`, `{ "servers": { "modern-web-starter": { "type": "http", "url": "https://mcp.modern-web-starter.com/mcp" } } }`
+
+The hosted server has every tool except `create_project` and `add_gallery`, and adds
+`get_starter`, which gives you the same new site as a download.
+
+### Install locally
+
 Requires Node.js 20 or later.
 
-### Claude Code
+#### Claude Code
 
 ```bash
 claude mcp add modern-web-starter -- npx -y modern-web-starter-mcp
 ```
 
-### Claude Desktop
+#### Claude Desktop
 
 Add to `claude_desktop_config.json` (Settings → Developer → Edit Config):
 
@@ -57,7 +75,7 @@ Add to `claude_desktop_config.json` (Settings → Developer → Edit Config):
 }
 ```
 
-### Cursor
+#### Cursor
 
 Add to `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for all projects:
 
@@ -72,7 +90,7 @@ Add to `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for all proje
 }
 ```
 
-### VS Code
+#### VS Code
 
 Add to `.vscode/mcp.json`:
 
@@ -88,7 +106,7 @@ Add to `.vscode/mcp.json`:
 }
 ```
 
-### Run from source
+#### Run from source
 
 To try changes to the server itself:
 
@@ -175,7 +193,7 @@ Commit the regenerated files, so installing the package never needs the source r
 with `create_project`. When a tool or setup step changes, update `site/pages/tools.html` or
 `site/pages/setup.html` in the same pull request. See [`site/README.md`](site/README.md).
 
-### The hosted server (not live yet)
+### The hosted server
 
 [`src/entry/http.ts`](src/entry/http.ts) serves the same core over Streamable HTTP, statelessly,
 with the tools that touch the reader's disk left out. [`netlify/functions/mcp.mjs`](netlify/functions/mcp.mjs)
