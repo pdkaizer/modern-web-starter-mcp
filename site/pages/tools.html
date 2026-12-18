@@ -86,7 +86,7 @@
 
     <section class="section">
       <div class="container--narrow prose">
-        <p>Tools marked <span class="badge">Local only</span> write files on your computer, and only where you say.</p>
+        <p>Tools marked <span class="badge">Local only</span> write files on your computer, and only where you say. The one marked <span class="badge">Hosted only</span> is its stand-in when you connect by URL.</p>
 
         <h2 id="create-project"><code>create_project</code> <span class="badge">Local only</span></h2>
         <p>Starts a new site in an empty folder. Your assistant asks for the site's name and main nav items, and offers a tagline, a brand colour (and a second one, if you have it), fonts, a logo and an icon. You get a home page and a page for each nav item, either a basic page or a copy of the article, landing or sidebar layout, with the name, nav and footer filled in.</p>
@@ -97,6 +97,14 @@
           <li>“Create a new Modern Web Starter project in ~/Sites/bakery.”</li>
           <li>“Start a site called Northside Pottery with About, Classes and Contact pages, in my brand colour #2f6f4f.”</li>
           <li>“Use ~/Brand/logo.svg as the logo and ~/Brand/icon.png as the favicon.”</li>
+        </ul>
+
+        <h2 id="get-starter"><code>get_starter</code> <span class="badge">Hosted only</span></h2>
+        <p>The same new site as <code>create_project</code>, from the same questions, as a download. Your assistant gets a link to a zip and the commands to unpack it into a new folder; if it can't run commands, it gives you the link to open.</p>
+        <p>The hosted server can't read files on your computer, so there's no logo or icon yet: the favicon set is a placeholder of your initials in your brand colour. Your assistant can add your logo afterwards, or install the server locally and use <code>create_project</code>.</p>
+        <p>Try asking:</p>
+        <ul>
+          <li>“Start a new Modern Web Starter site called Northside Pottery with About, Classes and Contact pages.”</li>
         </ul>
 
         <h2 id="brand-tokens"><code>brand_tokens</code></h2>

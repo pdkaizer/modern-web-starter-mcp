@@ -3,13 +3,16 @@
 // LOCAL ONLY: it writes to the reader's disk, so the hosted server never
 // registers it (see createServer's fileAccess option).
 
-import { constants, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative } from 'node:path';
 import { TEMPLATE_DIR } from './data.js';
 import { IMAGE_TYPES, imageSize } from './gallery.js';
-import { DEFAULT_ICON_COLOR, ICON_SOURCE_TYPES, iconsFromImage, iconsFromMonogram, initials, type IconFiles } from './icons.js';
-import { buildSite, projectNotes, type LogoImage, type SiteLogo, type SiteOptions, type SitePage } from './site-setup.js';
-import { applyBrandToTokensCss, applyFontLink, applyFontsToTokensCss, brandTokens, planFonts, secondaryCloseness, STARTER_ACCENT, type BrandTokens, type FontOptions, type FontPlan } from './brand.js';
+import { ICON_SOURCE_TYPES, iconsFromImage } from './icons.js';
+import { type LogoImage, type SiteLogo, type SiteOptions, type SitePage } from './site-setup.js';
+import { brandTokens, type BrandTokens, type FontOptions, type FontPlan } from './brand.js';
+import { buildProjectFiles, monogramIcons, type IconResult, type Icons } from './project-files.js';
+
+export type { IconResult } from './project-files.js';
 
 export interface LogoInput {
   /** Absolute path of the logo file */
@@ -28,17 +31,6 @@ export interface BrandOptions {
   logo?: LogoInput;
   /** Absolute path of a square icon file for the favicon */
   favicon?: string;
-}
-
-/** Where the site's icons came from; null when they couldn't be made and the starter's stayed. */
-export interface IconResult {
-  from: 'favicon' | 'logo' | 'monogram' | null;
-  /** For a monogram: its letters and colour */
-  monogram?: { letters: string; color: string };
-  /** The icons have no SVG version (they were made from a raster image) */
-  noSvg?: boolean;
-  /** Why the icons couldn't be made, when from is null */
-  error?: string;
 }
 
 export interface CreateProjectResult {
@@ -68,74 +60,26 @@ export function createProject(directory: string, site: SiteOptions, brandOptions
     }
   }
 
-  // Work everything out from the template first, so bad details (a clashing page
-  // name, an unusable colour or font) never leave a half-made project.
-  const html = new Map<string, string>();
-  for (const f of ['index.html', ...readdirSync(join(TEMPLATE_DIR, 'pages')).filter((f) => f.endsWith('.html')).map((f) => `pages/${f}`)]) {
-    html.set(f, readFileSync(join(TEMPLATE_DIR, f), 'utf8'));
-  }
+  // Work everything out first, so bad details (a clashing page name, an
+  // unusable colour or font) never leave a half-made project.
   const logoFiles = planLogo(brandOptions.logo);
   const logo = logoFiles && { light: logoFiles.light.image, dark: logoFiles.dark?.image, includesName: brandOptions.logo?.includesName };
-  const built = buildSite(html, { ...site, logo: logo ?? undefined });
+  const brandColor = brandOptions.brandColor ? brandTokens(brandOptions.brandColor).scale.brand : undefined;
+  const icons = makeIcons(site.siteName, brandOptions, logoFiles, brandColor);
+  const project = buildProjectFiles(site, { ...brandOptions, logo, icons });
 
-  const brand = brandOptions.brandColor ? brandTokens(brandOptions.brandColor) : null;
-  const hasFonts = Boolean(brandOptions.fonts?.heading || brandOptions.fonts?.body);
-  const fonts = hasFonts ? planFonts(brandOptions.fonts!) : null;
-  let tokensCss = readFileSync(join(TEMPLATE_DIR, 'css', 'tokens.css'), 'utf8');
-  if (brand) tokensCss = applyBrandToTokensCss(tokensCss, brand);
-  const secondary = brandOptions.secondaryColor ? brandTokens(brandOptions.secondaryColor, 'secondary') : null;
-  if (secondary) tokensCss = applyBrandToTokensCss(tokensCss, secondary);
-  const secondaryNote = secondary ? secondaryCloseness(brand?.scale.brand ?? STARTER_ACCENT, secondary.scale.brand) : null;
-  if (fonts) {
-    tokensCss = applyFontsToTokensCss(tokensCss, fonts);
-    for (const [path, contents] of built.write) built.write.set(path, applyFontLink(contents, fonts));
-  }
-
-  // The icons replace the starter's placeholders.
-  const { files: iconFiles, result: icons } = makeIcons(site.siteName, brandOptions, logoFiles, brand?.scale.brand);
-  if (iconFiles && !iconFiles.svg) {
-    // A raster icon has no SVG version: drop its link, so browsers use favicon.ico.
-    for (const [path, contents] of built.write) {
-      built.write.set(path, contents
-        .replace(/^[ \t]*<link rel="icon" href="[^"]*favicon\.svg" type="image\/svg\+xml">\n/m, '')
-        .replace('replace favicon.ico, favicon.svg and apple-touch-icon.png', 'replace favicon.ico and apple-touch-icon.png'));
-    }
-  }
-
-  // Now write: the template, then the reader's pages and tokens over it.
-  cpSync(TEMPLATE_DIR, directory, { recursive: true, errorOnExist: true, force: false });
-  // Stored without the dot because npm drops .gitignore files from packages.
-  const gitignore = join(directory, 'gitignore');
-  if (existsSync(gitignore)) renameSync(gitignore, join(directory, '.gitignore'));
-
-  for (const from of built.moved.keys()) rmSync(join(directory, from));
-  for (const [path, contents] of built.write) {
+  // Now write.
+  mkdirSync(directory, { recursive: true });
+  for (const [path, contents] of project.files) {
     mkdirSync(dirname(join(directory, path)), { recursive: true });
-    writeFileSync(join(directory, path), contents);
+    writeFileSync(join(directory, path), contents, { flag: 'wx' });
   }
-  writeFileSync(join(directory, 'css', 'tokens.css'), tokensCss);
-
   for (const file of [logoFiles?.light, logoFiles?.dark]) {
     if (file) copyFileSync(file.source, join(directory, file.image.src), constants.COPYFILE_EXCL);
   }
-  if (iconFiles) {
-    writeFileSync(join(directory, 'favicon.ico'), iconFiles.ico);
-    writeFileSync(join(directory, 'apple-touch-icon.png'), iconFiles.appleTouch);
-    if (iconFiles.svg) writeFileSync(join(directory, 'favicon.svg'), iconFiles.svg);
-    else rmSync(join(directory, 'favicon.svg'), { force: true });
-  }
 
-  // Tell the reader (and their assistant) how the project is laid out.
-  const notes = projectNotes(site.siteName, built.pages, brand?.scale.brand, { logo, icons, secondaryColor: secondary?.scale.brand });
-  for (const doc of ['README.md', 'CLAUDE.md', 'AGENTS.md']) {
-    const path = join(directory, doc);
-    if (!existsSync(path)) continue;
-    const text = readFileSync(path, 'utf8');
-    const heading = text.match(/^# .*\n/m);
-    writeFileSync(path, heading ? text.replace(heading[0], `${heading[0]}\n${notes}\n`) : `${notes}\n${text}`);
-  }
-
-  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort(), pages: built.pages, brand, secondary, secondaryNote, fonts, logo, icons };
+  const { files: _files, ...result } = project;
+  return { directory, files: listFiles(directory).map((f) => relative(directory, f)).sort(), ...result, logo };
 }
 
 interface LogoFile { source: string; type: string; image: LogoImage }
@@ -160,9 +104,9 @@ function planLogo(input?: LogoInput): { light: LogoFile; dark?: LogoFile } | nul
  * A favicon file that can't be used is an error; if rendering itself fails
  * (resvg can't load on this computer), the starter's placeholders stay.
  */
-function makeIcons(siteName: string, options: BrandOptions, logo: ReturnType<typeof planLogo>, brandColor?: string): { files: IconFiles | null; result: IconResult } {
+function makeIcons(siteName: string, options: BrandOptions, logo: ReturnType<typeof planLogo>, brandColor?: string): Icons {
   let source: { bytes: Uint8Array; type: string } | null = null;
-  let from: IconResult['from'] = 'monogram';
+  let from: 'favicon' | 'logo' = 'favicon';
   if (options.favicon) {
     const path = options.favicon;
     if (!isAbsolute(path)) throw new Error(`"${path}" is not an absolute path. Give the full path of the favicon file.`);
@@ -178,13 +122,10 @@ function makeIcons(siteName: string, options: BrandOptions, logo: ReturnType<typ
       from = 'logo';
     }
   }
-  const color = brandColor ?? DEFAULT_ICON_COLOR;
+  if (!source) return monogramIcons(siteName, brandColor);
   try {
-    const files = source ? iconsFromImage(source) : iconsFromMonogram(siteName, color);
-    return {
-      files,
-      result: { from, ...(source ? {} : { monogram: { letters: initials(siteName), color } }), ...(files.svg ? {} : { noSvg: true }) },
-    };
+    const files = iconsFromImage(source);
+    return { files, result: { from, ...(files.svg ? {} : { noSvg: true }) } };
   } catch (error) {
     return { files: null, result: { from: null, error: (error as Error).message } };
   }

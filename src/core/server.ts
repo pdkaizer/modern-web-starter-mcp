@@ -2,7 +2,7 @@
 //
 // Entry points wrap this with a transport:
 //   src/entry/stdio.ts  → local npm package (stdio), fileAccess: true
-//   src/entry/http.ts   → hosted at mcp.modern-web-starter.com (later), fileAccess: false
+//   src/entry/http.ts   → hosted at mcp.modern-web-starter.com, fileAccess: false
 //
 // Rule for new tools: return content rather than writing files, so they work
 // in both. Only tools that must touch the reader's disk go behind fileAccess.
@@ -13,28 +13,20 @@ import { loadData, readDoc } from './data.js';
 import { checkCss, formatFindings } from './check-css.js';
 import { describeToken, searchTokens } from './tokens.js';
 import { createProject, describeTemplate } from './create-project.js';
-import { LAYOUTS } from './site-setup.js';
+import { buildStarter, describeProject, starterFolder, starterUrl } from './starter.js';
+import { brandColorSchema, fontSchema, secondaryColorSchema, siteShape } from './schemas.js';
 import { galleryMarkup, LIGHTBOX } from './gallery.js';
 import { addGallery, isLargeImage } from './add-gallery.js';
-import { brandTokens, FONT_CATEGORIES, formatBrandInstructions, planFonts, formatRatio } from './brand.js';
-
-// A font the reader wants for headings or body text (create_project and brand_tokens)
-const fontSchema = (role: string) => z.object({
-  family: z.string().trim().min(1).max(60).describe('Font family name as Google Fonts or the foundry writes it, e.g. "Source Sans 3".'),
-  category: z.enum(FONT_CATEGORIES).optional().describe('Its style, for the fallback font: serif, sans-serif, monospace, display or handwriting.'),
-  weights: z.array(z.number().int().min(100).max(900)).max(9).optional().describe(`Weights to load from Google Fonts, only ones the family has. Default: ${role === 'heading' ? '400' : '400, 500, 600 and 700'}.`),
-  googleFonts: z.boolean().optional().describe('Load it from Google Fonts (default true). false if the user will add the font files themselves.'),
-}).optional().describe(`The ${role} font, if the user has one. Omit to keep the starter's.`);
-
-const brandColorSchema = z.string().trim().regex(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Use a hex colour like #2563eb.')
-  .optional().describe("The user's brand colour as hex, e.g. #2563eb. Omit to keep the starter's amber.");
-const secondaryColorSchema = z.string().trim().regex(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Use a hex colour like #0f766e.')
-  .optional().describe("An optional second brand colour as hex, e.g. #0f766e, for eyebrows, labels, highlights and decoration (--accent-2-*). Links, buttons and focus rings stay on the brand colour. Omit to use the brand colour for both.");
+import { brandTokens, formatBrandInstructions, planFonts, formatRatio } from './brand.js';
 
 export interface ServerOptions {
   /** Register tools that read or write the reader's files. True locally, false when hosted. */
   fileAccess: boolean;
+  /** Where the hosted server is reached, for get_starter's download link. */
+  origin?: string;
 }
+
+export const DEFAULT_ORIGIN = 'https://mcp.modern-web-starter.com';
 
 const URI = 'modern-web-starter://';
 
@@ -185,16 +177,7 @@ export function createServer(options: ServerOptions): McpServer {
       ].join(' '),
       inputSchema: {
         directory: z.string().min(1).describe('Absolute path of the new project folder. It must not exist yet, or be empty.'),
-        siteName: z.string().trim().min(1).max(80).describe('The site or app name, exactly as the user gave it. Shown in the nav logo, page titles and footer.'),
-        tagline: z.string().trim().max(200).optional().describe('Optional one-line description of the site, from the user. Used on the home page and in its meta description.'),
-        navItems: z.array(z.object({
-          label: z.string().trim().min(1).max(40).describe('Nav label, e.g. "About".'),
-          layout: z.enum(LAYOUTS).optional().describe('Page layout: basic (default), article, landing or sidebar.'),
-        })).min(1).max(8).describe('The main navigation items, in order, not including Home.'),
-        brandColor: brandColorSchema,
-        secondaryColor: secondaryColorSchema,
-        headingFont: fontSchema('heading'),
-        bodyFont: fontSchema('body'),
+        ...siteShape,
         logo: z.object({
           source: z.string().min(1).describe('Absolute path of the logo file on this computer: SVG, PNG, JPEG, GIF, WebP or AVIF.'),
           darkSource: z.string().min(1).optional().describe('Optional absolute path of a version for dark mode, such as a light-coloured logo. Without one, the logo shows as it is in both themes.'),
@@ -206,46 +189,62 @@ export function createServer(options: ServerOptions): McpServer {
     }, async ({ directory, siteName, tagline, navItems, brandColor, secondaryColor, headingFont, bodyFont, logo, favicon }) => {
       try {
         const result = createProject(directory, { siteName, tagline, navItems }, { brandColor, secondaryColor, fonts: { heading: headingFont, body: bodyFont }, logo, favicon });
-        const brandLines = result.brand
-          ? ['', `Brand colour ${result.brand.scale.brand} (css/tokens.css):`, ...result.brand.notes.map((n) => `  ${n}`),
-            `  Lowest contrast of any accent text or button: ${formatRatio(Math.min(...[...result.brand.light.checks, ...result.brand.dark.checks].map((c) => c.ratio)))} (AA needs 4.5:1).`]
-          : [];
-        const secondaryLines = result.secondary
-          ? ['', `Secondary colour ${result.secondary.scale.brand} (css/tokens.css, --accent-2-*): eyebrows, labels, highlights and decoration. Links and buttons stay on the ${result.brand ? 'brand colour' : "starter's amber"}.`,
-            ...result.secondary.notes.map((n) => `  ${n}`),
-            ...(result.secondaryNote ? [`  ${result.secondaryNote}`] : []),
-            `  Lowest contrast of any secondary text: ${formatRatio(Math.min(...[...result.secondary.light.checks, ...result.secondary.dark.checks].map((c) => c.ratio)))} (AA needs 4.5:1).`]
-          : [];
-        const fontLines = result.fonts ? ['', 'Fonts:', ...result.fonts.notes.map((n) => `  ${n}`)] : [];
         const logoLines = result.logo ? ['', 'Logo:',
           `  ${result.logo.light.src}${result.logo.dark ? ` (light mode) and ${result.logo.dark.src} (dark mode)` : ''} in the nav on every page, ${result.logo.includesName ? 'on its own, with the site name as screen-reader text' : 'beside the site name'}.`,
           ...(result.logo.dark ? [] : ['  It shows as it is in dark mode too. If it\'s hard to see on a dark background, add a dark-mode version (see the Site logo entry in pages/examples/components.html).']),
         ] : [];
-        const { icons } = result;
-        const iconFiles = icons.noSvg ? 'favicon.ico and apple-touch-icon.png' : 'favicon.ico, favicon.svg and apple-touch-icon.png';
-        const iconLines = ['', `Icons (${iconFiles}):`,
-          icons.from === 'favicon' ? '  Made from the icon file.'
-            : icons.from === 'logo' ? '  Made from the logo.'
-            : icons.from === 'monogram' ? `  A placeholder: "${icons.monogram!.letters}" on ${icons.monogram!.color}. Tell the user to replace the three files with their own icon when they have one.`
-            : `  Couldn't make the icons (${icons.error}), so the starter's placeholder icons are still in place. Tell the user to replace them.`,
-          ...(icons.noSvg ? ['  The icon file is not an SVG, so there is no favicon.svg; browsers use favicon.ico.'] : []),
-        ];
         const text = [
           `Created ${siteName} in ${result.directory} (${result.files.length} files).`,
           '',
-          'Pages:',
-          '  index.html — Home',
-          ...result.pages.map((p) => `  ${p.path} — ${p.label}${p.layout === 'basic' ? '' : ` (copy of the ${p.layout} layout, with its demo content to replace)`}`),
-          '',
-          'pages/examples/ has the starter\'s showcase, demo layouts and component catalog for reference. Delete it when no longer needed.',
-          ...brandLines,
-          ...secondaryLines,
-          ...fontLines,
-          ...logoLines,
-          ...iconLines,
+          ...describeProject(result, logoLines),
           '',
           'Next steps:',
           `  cd "${result.directory}" && npx serve .`,
+          '  Replace the placeholder text on each page. CLAUDE.md documents every convention.',
+        ].join('\n');
+        return { content: [{ type: 'text', text }] };
+      } catch (error) {
+        return { isError: true, content: [{ type: 'text', text: (error as Error).message }] };
+      }
+    });
+  }
+
+  if (!options.fileAccess) {
+    // The hosted alternative to create_project: same questions, same project,
+    // delivered as a download link instead of written to disk.
+    server.registerTool('get_starter', {
+      title: 'Get a new Modern Web Starter project as a download',
+      description: [
+        'Make a new site from the Modern Web Starter, ready to download as a zip. Use this to start a new project.',
+        'Before calling this, ask the user for the site\'s name and its main navigation items (for example About, Services, Contact), and offer to add a one-line tagline. Use their words; don\'t make these up. Home is always included.',
+        'Also ask whether they have a brand colour and heading or body fonts; skip any they don\'t have. A brand colour becomes accent tokens that meet WCAG AA in light and dark mode (see brand_tokens).',
+        'If they give a brand colour, ask whether they have any other brand colours. A second one becomes the secondary accent, used for eyebrows, labels, highlights and decoration; links and buttons stay on the brand colour. Don\'t suggest one if they don\'t have it.',
+        'Each nav item becomes a page: "basic" (a heading and a text section, the default) or a copy of a demo layout to edit: "article" (long-form text with a table of contents), "landing" (marketing sections) or "sidebar" (a listing with a filter sidebar).',
+        `The zip holds ${describeTemplate()}, with index.html as the home page, pages/<name>.html for each nav item with the site name, nav and footer filled in, and the starter's showcase, demo layouts and component catalog in pages/examples/ for reference.`,
+        'Returns a download link and the commands to unpack it. This server can\'t read the user\'s files, so it can\'t add a logo or icon; the reply says how to add them afterwards.',
+      ].join(' '),
+      inputSchema: siteShape,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    }, async (site) => {
+      try {
+        const project = buildStarter(site);
+        const url = starterUrl(options.origin ?? DEFAULT_ORIGIN, site);
+        const folder = starterFolder(site.siteName);
+        const text = [
+          `${site.siteName} is ready to download (${project.files.size} files): ${url}`,
+          '',
+          `To create the project, run this where the user keeps their projects. It makes a ${folder}/ folder, so check that one doesn't exist yet:`,
+          `  curl -fsSL -o ${folder}.zip "${url}" && unzip -q ${folder}.zip && rm ${folder}.zip`,
+          'On Windows (PowerShell):',
+          `  curl.exe -fsSL -o ${folder}.zip "${url}"; tar -xf ${folder}.zip; Remove-Item ${folder}.zip`,
+          'If you can\'t run commands, give the user the link: opening it downloads the zip, which they unzip where they keep their projects.',
+          '',
+          ...describeProject(project),
+          '',
+          'Logo: none yet. To add one, put the file in images/ and follow the Site logo steps (read_docs with page "logo-and-icons"). To make the icons from their own icon file, the user can replace favicon.ico, favicon.svg and apple-touch-icon.png, keeping the names.',
+          '',
+          'Next steps:',
+          `  cd ${folder} && npx serve .`,
           '  Replace the placeholder text on each page. CLAUDE.md documents every convention.',
         ].join('\n');
         return { content: [{ type: 'text', text }] };
