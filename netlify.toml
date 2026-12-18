@@ -12,5 +12,5 @@
   directory = "netlify/functions"
   # Read at run time: the generated data and the version (src/core/data.ts),
   # the template /starter.zip builds from (src/core/project-files.ts), and
-  # resvg, loaded on demand to draw the initials icon (src/core/icons.ts).
-  included_files = ["data/**", "template/**", "package.json", "node_modules/@resvg/**"]
+  # resvg and its font, loaded on demand to draw the initials icon (src/core/icons.ts).
+  included_files = ["data/**", "template/**", "assets/**", "package.json", "node_modules/@resvg/**"]

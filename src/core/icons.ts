@@ -1,11 +1,13 @@
 // Site icons: favicon.svg, favicon.ico and apple-touch-icon.png, made from the
 // reader's own icon or logo, or from the site's initials in the brand colour.
 //
-// No file access: takes and returns bytes. Rendering uses resvg (a native
-// module), loaded only when icons are rendered, so starting the server, and the
-// hosted server, never load it.
+// Takes and returns bytes; the only file it reads is the font in assets/fonts/.
+// Rendering uses resvg (a native module), loaded only when icons are rendered,
+// so starting the server never loads it.
 
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { PACKAGE_ROOT } from './data.js';
 import { contrast } from './brand.js';
 import { escapeHtml } from './site-setup.js';
 
@@ -37,12 +39,19 @@ export function initials(siteName: string): string {
   return letters || '•';
 }
 
+const SYSTEM_FONTS = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
+
+// The PNGs are drawn with a font shipped in the package (assets/fonts/), so
+// they look the same everywhere, including on servers with no fonts at all.
+const RASTER_FONT_FILE = join(PACKAGE_ROOT, 'assets', 'fonts', 'Inter-Bold-initials.ttf');
+const RASTER_FONTS = `Inter, ${SYSTEM_FONTS}`;
+
 /**
  * A monogram icon: the initials on a rounded square in the colour.
  * Text in an SVG favicon can't load web fonts, so it uses a system font stack;
  * the letters are white or near-black, whichever contrasts more.
  */
-export function monogramSvg(siteName: string, color: string, { rounded = true } = {}): string {
+export function monogramSvg(siteName: string, color: string, { rounded = true, font = SYSTEM_FONTS } = {}): string {
   const letters = initials(siteName);
   const ink = contrast('#ffffff', color) >= contrast('#0d0d0d', color) ? '#ffffff' : '#0d0d0d';
   const size = letters.length > 1 ? 15 : 20;
@@ -50,7 +59,7 @@ export function monogramSvg(siteName: string, color: string, { rounded = true } 
   const y = (16 + size * 0.35).toFixed(1);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32"${rounded ? ' rx="7"' : ''} fill="${color}"/>
-  <text x="16" y="${y}" fill="${ink}" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="${size}" font-weight="700" text-anchor="middle">${escapeHtml(letters)}</text>
+  <text x="16" y="${y}" fill="${ink}" font-family="${font}" font-size="${size}" font-weight="700" text-anchor="middle">${escapeHtml(letters)}</text>
 </svg>
 `;
 }
@@ -75,9 +84,14 @@ export function iconsFromImage(source: IconSource): IconFiles {
 
 /** The three icon files for a monogram of the site's initials. */
 export function iconsFromMonogram(siteName: string, color: string): IconFiles {
+  // favicon.svg is drawn by the browser, so it uses the system fonts; the PNGs use the shipped one.
   const svg = monogramSvg(siteName, color);
   // iOS rounds touch icons itself, so that one has square corners.
-  return { svg, ico: ico(svg), appleTouch: render(monogramSvg(siteName, color, { rounded: false }), 180) };
+  return {
+    svg,
+    ico: ico(monogramSvg(siteName, color, { font: RASTER_FONTS })),
+    appleTouch: render(monogramSvg(siteName, color, { rounded: false, font: RASTER_FONTS }), 180),
+  };
 }
 
 // ── Rendering ─────────────────────────────────────────────────────────────────
@@ -89,7 +103,8 @@ function render(svg: string, size: number): Buffer {
   resvg ??= (createRequire(import.meta.url)('@resvg/resvg-js') as { Resvg: ResvgClass }).Resvg;
   return new resvg(svg, {
     fitTo: { mode: 'width', value: size },
-    font: { loadSystemFonts: true, defaultFontFamily: 'Arial' },
+    // MWS_NO_SYSTEM_FONTS=1 draws as a server with no fonts would (for tests).
+    font: { fontFiles: [RASTER_FONT_FILE], loadSystemFonts: process.env.MWS_NO_SYSTEM_FONTS !== '1', defaultFontFamily: 'Inter', sansSerifFamily: 'Inter' },
   }).render().asPng();
 }
 
