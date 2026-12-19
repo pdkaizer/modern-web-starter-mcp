@@ -113,7 +113,7 @@
   }
 
   blockquote {
-    border-inline-start: 3px solid var(--accent-default);
+    border-inline-start: 3px solid var(--accent-2-default);
     padding-inline-start: var(--space-6);
     font-family: var(--font-serif);
     font-size: var(--size-md);
