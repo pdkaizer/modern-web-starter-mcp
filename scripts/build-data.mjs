@@ -13,9 +13,13 @@
 //
 // Source folders default to siblings of this repo. Override with
 //   STARTER_DIR=/path/to/web-starter DOCS_DIR=/path/to/web-starter-docs
+// OUT_DIR=/path writes data/ and template/ there instead of this repo (for tests).
 //
-// Stops without writing anything if web-starter's AGENTS.md and CLAUDE.md differ after
-// their first three lines (see assistant-notes.mjs).
+// Everything is built in a staging folder first, and data/ and template/ are
+// replaced only once every check has passed. If anything fails (AGENTS.md and
+// CLAUDE.md differ after their first three lines, tokens.css has changed shape,
+// a docs page has no <main>, a gallery edit matches nothing, a page carries
+// analytics), the old data/ and template/ stay exactly as they were.
 //
 // Run after the starter or docs change:  npm run build:data
 // The output is committed, so installing the package never needs the source repos.
@@ -23,8 +27,7 @@
 // =============================================================================
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync, mkdtempSync, cpSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync, mkdtempSync, cpSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decode, htmlToMarkdown } from './docs-markdown.mjs';
@@ -33,8 +36,15 @@ import { assistantNotesMismatch } from './assistant-notes.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const STARTER = resolve(process.env.STARTER_DIR ?? join(root, '..', 'web-starter'));
 const DOCS = resolve(process.env.DOCS_DIR ?? join(root, '..', 'web-starter-docs'));
-const DATA = join(root, 'data');
-const TEMPLATE = join(root, 'template');
+const OUT = resolve(process.env.OUT_DIR ?? root);
+
+// Build into a staging folder beside the output (same disk, so the final
+// swap is a rename), and remove it however the script ends.
+mkdirSync(OUT, { recursive: true });
+const STAGE = mkdtempSync(join(OUT, '.build-data-'));
+process.on('exit', () => rmSync(STAGE, { recursive: true, force: true }));
+const DATA = join(STAGE, 'data');
+const TEMPLATE = join(STAGE, 'template');
 
 for (const [name, dir] of [['STARTER_DIR', STARTER], ['DOCS_DIR', DOCS]]) {
   if (!existsSync(dir)) {
@@ -51,8 +61,7 @@ const docsCommit = git(DOCS, 'rev-parse', '--short', 'HEAD');
 const show = (dir, path) => execFileSync('git', ['-C', dir, 'show', `HEAD:${path}`], { encoding: 'utf8' });
 
 // CLAUDE.md and AGENTS.md must say the same thing after their headers, or one set of
-// assistants gets out-of-date conventions. Checked before data/ is cleared, so a
-// mismatch leaves the old data in place.
+// assistants gets out-of-date conventions.
 const notesMismatch = assistantNotesMismatch(show(STARTER, 'CLAUDE.md'), show(STARTER, 'AGENTS.md'));
 if (notesMismatch) {
   console.error(`web-starter: AGENTS.md no longer matches CLAUDE.md after the first three lines. First difference, line ${notesMismatch.line}:`);
@@ -62,7 +71,6 @@ if (notesMismatch) {
   process.exit(1);
 }
 
-rmSync(DATA, { recursive: true, force: true });
 mkdirSync(join(DATA, 'docs'), { recursive: true });
 
 // ── Conventions ───────────────────────────────────────────────────────────────
@@ -154,8 +162,8 @@ writeFileSync(join(DATA, 'docs', 'index.json'), JSON.stringify({ source: `web-st
 // exist to deploy modern-web-starter.com.
 const DEMO_SITE_ONLY = ['site', 'netlify.toml'];
 
-rmSync(TEMPLATE, { recursive: true, force: true });
-const tmp = mkdtempSync(join(tmpdir(), 'mws-template-'));
+const tmp = join(STAGE, 'template-work');
+mkdirSync(tmp);
 execFileSync('sh', ['-c', `git -C "${STARTER}" archive HEAD | tar -x -C "${tmp}"`]);
 for (const p of DEMO_SITE_ONLY) rmSync(join(tmp, p), { recursive: true, force: true });
 
@@ -168,8 +176,7 @@ if (demoSection.test(readme)) writeFileSync(readmePath, readme.replace(demoSecti
 withoutGalleryImages(tmp);
 checkAnalytics(tmp);
 
-cpSync(tmp, TEMPLATE, { recursive: true });
-rmSync(tmp, { recursive: true, force: true });
+renameSync(tmp, TEMPLATE);
 
 // npm leaves .gitignore files out of published packages, so store it without
 // the dot; create_project renames it back.
@@ -265,6 +272,14 @@ function checkAnalytics(dir) {
       process.exit(1);
     }
   }
+}
+
+// ── Swap in ───────────────────────────────────────────────────────────────────
+// Every check has passed: replace data/ and template/ with the new ones.
+for (const name of ['data', 'template']) {
+  const target = join(OUT, name);
+  if (existsSync(target)) renameSync(target, join(STAGE, `old-${name}`));
+  renameSync(join(STAGE, name), target);
 }
 
 console.log(`Built data from web-starter@${starterCommit} and web-starter-docs@${docsCommit}:`);
