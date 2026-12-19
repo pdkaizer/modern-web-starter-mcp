@@ -13,7 +13,7 @@ import { loadData, readDoc } from './data.js';
 import { checkCss, formatFindings } from './check-css.js';
 import { describeToken, searchTokens } from './tokens.js';
 import { createProject, describeTemplate } from './create-project.js';
-import { buildStarter, describeProject, starterFolder, starterUrl } from './starter.js';
+import { buildStarter, describeProject, previewLines, starterFolder, starterUrl } from './starter.js';
 import { brandColorSchema, fontSchema, secondaryColorSchema, siteShape } from './schemas.js';
 import { galleryMarkup, LIGHTBOX } from './gallery.js';
 import { addGallery, isLargeImage } from './add-gallery.js';
@@ -198,9 +198,7 @@ export function createServer(options: ServerOptions): McpServer {
           '',
           ...describeProject(result, logoLines),
           '',
-          'Next steps:',
-          `  cd "${result.directory}" && npx serve .`,
-          '  Replace the placeholder text on each page. CLAUDE.md documents every convention.',
+          ...previewLines(result.directory),
         ].join('\n');
         return { content: [{ type: 'text', text }] };
       } catch (error) {
@@ -243,9 +241,7 @@ export function createServer(options: ServerOptions): McpServer {
           '',
           'Logo: none yet. To add one, put the file in images/ and follow the Site logo steps (read_docs with page "logo-and-icons"). To make the icons from their own icon file, the user can replace favicon.ico, favicon.svg and apple-touch-icon.png, keeping the names.',
           '',
-          'Next steps:',
-          `  cd ${folder} && npx serve .`,
-          '  Replace the placeholder text on each page. CLAUDE.md documents every convention.',
+          ...previewLines(folder),
         ].join('\n');
         return { content: [{ type: 'text', text }] };
       } catch (error) {

@@ -143,3 +143,23 @@ test('Netlify function: /starter.zip with a tighter rate limit', () => {
   assert.ok(config.rateLimit.windowLimit > 0 && config.rateLimit.windowLimit <= 20);
   assert.deepEqual(config.rateLimit.aggregateBy, ['ip', 'domain']);
 });
+
+test('create_project and get_starter ask the assistant to offer a preview, with a fallback without Node', async () => {
+  const preview = (reply, folder) => {
+    assert.match(reply, /Preview: offer to start a local server now/);
+    assert.match(reply, new RegExp(`cd "${folder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" && npx serve \\.`));
+    assert.match(reply, /python3 -m http\.server 8000/);
+    assert.match(reply, /Don't suggest opening index\.html/);
+    assert.doesNotMatch(reply, /Next steps:/);
+  };
+  preview(text(await (await hosted()).callTool({ name: 'get_starter', arguments: { siteName: 'Test Bakery', navItems: [{ label: 'Menu' }] } })), 'test-bakery');
+
+  const server = createServer({ fileAccess: true });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'test', version: '0.0.0' });
+  await Promise.all([server.connect(b), client.connect(a)]);
+  const base = tmp();
+  const directory = join(base, 'test bakery');
+  preview(text(await client.callTool({ name: 'create_project', arguments: { directory, siteName: 'Test Bakery', navItems: [{ label: 'Menu' }] } })), directory);
+  rmSync(base, { recursive: true });
+});
