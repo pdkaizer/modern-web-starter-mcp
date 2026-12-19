@@ -98,3 +98,19 @@ export function describeProject(project: Omit<ProjectFiles, 'files'>, logoLines:
     ...iconLines,
   ];
 }
+
+/**
+ * The end of the reply to create_project and get_starter: ask the assistant
+ * to offer a preview, not just list a command, since assistants read a bare
+ * "next steps" line as advice for the user and stop there.
+ */
+export function previewLines(folder: string): string[] {
+  return [
+    'Preview: offer to start a local server now so the user can see the site, and give them the address it prints. It keeps running, so start it in the background:',
+    `  cd "${folder}" && npx serve .                 (needs Node.js; usually http://localhost:3000)`,
+    `  cd "${folder}" && python3 -m http.server 8000  (no Node.js needed; http://localhost:8000)`,
+    'In VS Code, the Live Preview extension works too. Don\'t suggest opening index.html straight from the folder: pages opened from disk can\'t load the site\'s JavaScript (ES modules need a web server), so the theme toggle and mobile menu wouldn\'t work.',
+    '',
+    'Then: replace the placeholder text on each page. CLAUDE.md documents every convention.',
+  ];
+}
